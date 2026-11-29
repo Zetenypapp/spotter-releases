@@ -154,7 +154,7 @@ li{margin:4px 0}
 <tr>
 <td>Halo dial</td>
 <td><code>/graphics/halo</code></td>
-<td>as placed</td>
+<td>1200 × 570, then scaled</td>
 <td><code>?demo</code> to place it</td>
 </tr>
 <tr>
@@ -177,6 +177,30 @@ li{margin:4px 0}
 </tr>
 </tbody>
 </table>
+<p><strong>Adding the halo or the tall pop-ups, step by step:</strong></p>
+<ol>
+<li>In OBS: Sources → <strong>+</strong> → <strong>Browser</strong>, then <strong>Add a new Browser</strong> and give it a name (e.g. "Spotter tall pop-ups").</li>
+</ol>
+<p><img class="shot" src="images/146.png" alt="OBS Add Source: Browser picked on the left, Add a new Browser on the right" loading="lazy"></p>
+<p class="caption">OBS Add Source: Browser picked on the left, Add a new Browser on the right</p>
+
+<ol start="2">
+<li>Leave <strong>Local file</strong> off. Paste the link from the Graphics page into <strong>URL</strong> and set the size:<ul>
+<li>Tall pop-ups: <code>http://127.0.0.1:8080/graphics/tall</code>, <strong>Width 400</strong>, <strong>Height 800</strong>.</li>
+<li>Halo: <code>http://127.0.0.1:8080/graphics/halo</code>, <strong>Width 1200</strong>, <strong>Height 570</strong>, then scale it in OBS to sit over the halo.</li>
+</ul>
+</li>
+</ol>
+<p><img class="shot" src="images/147.png" alt="The Browser source&#x27;s settings: Local file off, URL http://127.0.0.1:8080/graphics/tall, Width 400, Height 800" loading="lazy"></p>
+<p class="caption">The Browser source&#x27;s settings: Local file off, URL http://127.0.0.1:8080/graphics/tall, Width 400, Height 800</p>
+
+<ol start="3">
+<li>Press OK and drag it where you want it on the scene. Add <code>?demo</code> to the end of the link while placing it, so it shows made-up cars without a session; take it off again for the race.</li>
+</ol>
+<p><strong>If a graphic looks stuck or stops reacting:</strong> open the Browser source's properties and press <strong>Refresh cache of current page</strong>.</p>
+<p><img class="shot" src="images/148.png" alt="OBS&#x27;s Refresh cache of current page button" loading="lazy"></p>
+<p class="caption">OBS&#x27;s Refresh cache of current page button</p>
+
 <p>For each: leave <strong>Shutdown source when not visible</strong> and <strong>Refresh browser when scene becomes active</strong> off. The pages reload themselves after a Spotter update. The Graphics page has a <strong>copy</strong> button next to each link.</p>
 <p><img class="shot" src="images/130.png" alt="Graphics page: the halo and tall pop-up links with Copy link and Open editor or Open demo, what the halo&#x27;s lower half shows, and buttons to show any pop-up now" loading="lazy"></p>
 <p class="caption">Graphics page: the halo and tall pop-up links with Copy link and Open editor or Open demo, what the halo&#x27;s lower half shows, and buttons to show any pop-up now</p>
@@ -386,6 +410,11 @@ li{margin:4px 0}
 <td>Browser source is blank</td>
 <td>Wrong address, or Spotter not running</td>
 <td>Open the URL in a normal browser on the OBS PC first; use the Spotter PC's address if OBS is elsewhere</td>
+</tr>
+<tr>
+<td>A graphic is stuck or doesn't react</td>
+<td>The browser source's page hung</td>
+<td>Browser source properties → <strong>Refresh cache of current page</strong></td>
 </tr>
 <tr>
 <td>Pop-ups never appear</td>
