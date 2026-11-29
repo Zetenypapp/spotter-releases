@@ -1,5 +1,5 @@
 {
-  "version": "1.3.2",
+  "version": "1.3.3",
   "url": "https://github.com/Zetenypapp/spotter-releases/releases/latest",
-  "notes": "Tall OBS pop-ups, league graphics, a new 3D look, compressed recordings; Lap chart and Map builder are now free."
+  "notes": "Fixes Spotter not starting when another program uses the telemetry port; halo and Graphics page improvements."
 }
