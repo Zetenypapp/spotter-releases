@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotter — Feature deep dive</title><style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/Inter-Bold.ttf);font-weight:700}
+@font-face{font-family:Grotesk;src:url(fonts/SpaceGrotesk-Bold.ttf);font-weight:700}
+:root{--bg:#0f1114;--rail:#090b0d;--panel:#16191e;--panel2:#1d2026;--line:#2a2e36;--text:#e8eaee;--mute:#9aa0aa;--accent:#30e884}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.6 Inter,system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:270px;background:var(--rail);border-right:1px solid var(--line);overflow-y:auto;padding:20px 14px}
+nav .brand{display:flex;align-items:center;gap:10px;font:700 20px Grotesk,Inter,sans-serif;margin:0 6px 18px}
+nav .brand i{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+nav .brand i::after{content:"";width:14px;height:14px;border:2.5px solid var(--bg);border-radius:50%}
+nav .tabs a{display:block;padding:9px 12px;border-radius:10px;color:var(--text);text-decoration:none;font-weight:600;margin-bottom:4px}
+nav .tabs a.here{background:var(--panel2);color:var(--accent)}
+nav .toc{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+nav .toc a{display:block;padding:4px 12px;color:var(--mute);text-decoration:none;font-size:14px;border-radius:8px}
+nav .toc a:hover,nav .tabs a:hover{background:var(--panel2);color:var(--text)}
+main{margin-left:270px;padding:40px 48px 120px;max-width:1080px}
+h1{font:700 40px/1.15 Grotesk,Inter,sans-serif;margin:0 0 20px}
+h2{font:700 28px/1.2 Grotesk,Inter,sans-serif;margin:56px 0 14px;padding-top:24px;border-top:1px solid var(--line)}
+a{color:var(--accent)}
+strong{color:#fff;font-weight:700}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);color:var(--mute);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+img.shot{display:block;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:14px 0 4px;cursor:zoom-in}
+.caption{color:var(--mute);font-size:14px;margin:0 0 16px}
+img.tile{width:78px;display:block;margin:0 0 10px}
+ul.tasks{list-style:none;padding-left:4px}
+ul.tasks li::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px;margin-right:10px;vertical-align:-2px}
+li{margin:4px 0}
+.map{margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.map-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.map-buttons button{font:600 14px Inter,sans-serif;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+.map-buttons button.on{color:#06130b;background:var(--accent);border-color:var(--accent)}
+#trackmap{width:100%;height:auto;display:block;font-family:Inter,sans-serif}
+.map figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;cursor:zoom-out;z-index:10;padding:24px}
+#zoom img{max-width:100%;max-height:100%;border-radius:10px}
+@media (max-width:900px){nav{position:static;width:auto;border-right:0}main{margin-left:0;padding:24px 18px}}
+</style></head>
+<body><nav><div class="brand"><i></i>Spotter</div><div class="tabs"><a href="index.html" class="here">Feature deep dive</a><a href="setup.html" class="">Setup guide</a></div><div class="toc"><a href="#what-spotter-is">What Spotter is</a><a href="#why-spotter">Why Spotter</a><a href="#getting-started">Getting started</a><a href="#stories-cards">Stories (Cards)</a><a href="#track-map">Track map</a><a href="#driver">Driver</a><a href="#telemetry">Telemetry</a><a href="#tyre-strategy">Tyre strategy</a><a href="#lap-chart">Lap chart</a><a href="#session">Session</a><a href="#danger">Danger</a><a href="#model">Model</a><a href="#raycerray">RaycerRay</a><a href="#graphics">Graphics</a><a href="#livery">Livery</a><a href="#director">Director</a><a href="#replay">Replay</a><a href="#map-builder">Map builder</a><a href="#stewards">Stewards</a><a href="#guide">Guide</a><a href="#settings">Settings</a><a href="#obs-setup-every-link">OBS setup: every link</a><a href="#tablet-web-and-multi-pc">Tablet, web and multi-PC</a><a href="#how-to-get-spotter">How to get Spotter</a><a href="#faq-and-limits">FAQ and limits</a></div></nav>
+<main><h1>Spotter — Feature Deep Dive</h1>
+<p><strong>Spotter lets one person run a TV-style F1 25 league broadcast.</strong> It watches all 20+ cars, calls the stories, moves the game's camera and puts the graphics on stream by itself.</p>
+<ul>
+<li><strong>An automatic camera director</strong> that cuts to fights, crashes and overtakes with broadcast timing.</li>
+<li><strong>Stream graphics that run themselves:</strong> live map, 3D replays, 14 data pop-ups and 31 league social graphics, all branded for your league.</li>
+<li><strong>No setup per track:</strong> circuit maps learn themselves from the cars.</li>
+<li><strong>Anti-cheat safe:</strong> it uses only the game's official telemetry, never game memory.</li>
+</ul>
+<h2 id="what-spotter-is">What Spotter is</h2>
+<p>Spotter is a broadcast production tool for F1 25 leagues and streamers. It runs on the broadcaster's PC, reads the game's live telemetry, and acts as a second producer: it watches every car, calls the stories, moves the spectator camera, and drives the on-screen graphics.</p>
+<p>It is one native Windows app plus a set of browser pages for OBS and tablets. Everything runs locally; no cloud service is needed during a race.</p>
+<p><strong>Who it's for:</strong></p>
+<ul>
+<li><strong>League broadcasters</strong> who run a spectator stream alone or with a small crew and need the camera and graphics to keep up with 20+ cars.</li>
+<li><strong>Race directors and stewards</strong> who need an incident log, penalties and replays.</li>
+<li><strong>Streamers</strong> who want a TV-style look (track map, pop-ups, 3D replays) without building it in OBS by hand.</li>
+</ul>
+<p><strong>Fair play:</strong> Spotter never reads or writes game memory and never touches the game process. It uses only the game's official UDP telemetry, a read of the screen to tell which camera is showing, and normal key presses to the game window. That keeps it safe alongside EA's Javelin anti-cheat.</p>
+<h2 id="why-spotter">Why Spotter</h2>
+<p>Most league broadcasts are put together by hand. Spotter replaces the hand work, and it works alongside the tools leagues already use (SimHub, RaycerRay, OBS) rather than replacing them.</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Done by hand</th>
+<th>With Spotter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Finding the action</td>
+<td>Watch the timing screen and guess</td>
+<td>Every car watched; stories ranked, with crash risk flagged before it happens</td>
+</tr>
+<tr>
+<td>Moving the camera</td>
+<td>Press "next car" until you reach the right one</td>
+<td>The director cuts to the story in one burst of key presses, with TV pod/broadcast choice and minimum shot lengths</td>
+</tr>
+<tr>
+<td>RaycerRay overlays</td>
+<td>Click each one in SimHub, live</td>
+<td>Pressed for you by rules or tap buttons; the halo follows the TV pod</td>
+</tr>
+<tr>
+<td>Track map on stream</td>
+<td>Draw one per circuit or go without</td>
+<td>Learned automatically from the cars, in 2D or 3D, ready for OBS</td>
+</tr>
+<tr>
+<td>Data graphics</td>
+<td>Build OBS scenes and type the numbers</td>
+<td>14 pop-ups filled from live data, shown and hidden by rules</td>
+</tr>
+<tr>
+<td>Socials after the race</td>
+<td>Rebuild results, grid and standings in an editor</td>
+<td>PNGs saved the moment the classification arrives</td>
+</tr>
+<tr>
+<td>Replays and stewarding</td>
+<td>Ask drivers for clips</td>
+<td>Every session recorded; jump to any incident on a loop, in 3D from any camera</td>
+</tr>
+</tbody>
+</table>
+<p>It is built for the game, not adapted from real-world F1 tools, and it never touches the game itself.</p>
+<h2 id="getting-started">Getting started</h2>
+<p>Setup takes about five minutes: install, point the game's telemetry at Spotter, join a lobby as spectator.</p>
+<ol>
+<li><strong>Install</strong> with the Windows installer from the release page. Spotter keeps its data in <code>%APPDATA%\Spotter</code> and recordings and graphics in <code>Documents\Spotter</code>.</li>
+<li><strong>Turn on telemetry in F1 25</strong> (Settings → Telemetry): UDP on, 2025 format, sent to the Spotter PC's address and port. Spotter's port is set in Settings → Connection (default 20778, so it can sit behind SimHub on 20777). It can also listen from another PC on the network.</li>
+<li><strong>Spectate a session.</strong> Cars, timing and the map appear as soon as packets arrive. The track map learns itself the first time Spotter sees a track (road edges, kerbs, run-off, walls, pit lane), and gets better every session.</li>
+<li><strong>Teach it your camera once.</strong> In the Camera view box on the RaycerRay page, Spotter learns what each team's TV pod looks like on your screen, so it can tell the pod from the broadcast camera.</li>
+<li><strong>Add your OBS sources</strong> (see the Graphics and Track map pages below) and enter your licence key in Settings (see <a href="#how-to-get-spotter">How to get Spotter</a>).</li>
+</ol>
+<p><strong>Requirements:</strong> Windows 10/11, F1 25 (2026 season pack supported) or F1 24, picked at the top of Settings, a GPU with DirectX 12 for the 3D views (it falls back to OpenGL). OBS should use the "Windows 10 (1903 and up)" window capture method.</p>
+<p>Every step in detail, with the exact settings, a first-race checklist and troubleshooting: <a href="setup.html">Setup guide</a></p>
+<p>The rest of this document goes page by page, in the order of the app's left rail (18 pages). Free pages need no key; Pro pages need Spotter Pro or the matching package.</p>
+<h2 id="stories-cards">Stories (Cards)</h2>
+<p><img class="tile" src="tiles/cards.png" alt=""></p>
+<p><img class="shot" src="images/91.png" alt="The Stories page during a race: a danger warning on top, a battle, a contact and an Overtake Mode attack below" loading="lazy"></p>
+<p class="caption">The Stories page during a race: a danger warning on top, a battle, a contact and an Overtake Mode attack below</p>
+
+<p>The most important story takes the top of the page. Each card shows the lap, sector and corner, the cars with their positions, and for fights the live gap in seconds and the odds of a pass. <strong>Go</strong> sends the camera to that story; <strong>×</strong> dismisses it.</p>
+<p><strong>Free.</strong> The live story feed: every event in the session becomes a card with the cars involved, ranked by how much it matters, so you always know where to look.</p>
+<p><strong>What becomes a card:</strong></p>
+<ul>
+<li>Battles and fast attacks (a car closing within 1 s, or gaining quickly)</li>
+<li>Overtakes, contact and big impacts (bumpy kerbs are filtered out so they don't read as crashes)</li>
+<li>Punctures (from tyre damage), retirements and disqualifications</li>
+<li>Pit stops with stationary and lane time</li>
+<li>Penalties, warnings and race control calls</li>
+<li>Fastest laps, session-best speed trap, Overtake Mode switching on (2026 rules, no DRS)</li>
+<li>Yellow flags with their cause, safety car and VSC, and cars breaking the SC delta</li>
+</ul>
+<p>Fights that the danger model rates as about to go wrong rank higher. Which card types show, how many fit on screen, battle thresholds and card colours are set in Settings.</p>
+<h2 id="track-map">Track map</h2>
+<p><img class="tile" src="tiles/map.png" alt=""></p>
+<figure class="map">
+<div class="map-buttons"><button data-layer="everyone" class="on">Everyone</button><button data-layer="incidents" class="on">Incidents</button><button data-layer="passes" class="">Passes</button><button data-layer="hits" class="">Barrier hits</button><button data-layer="walls" class="on">Walls</button><button data-layer="corners" class="on">Corners</button><button data-layer="speeds" class="">Corner speeds</button><button data-layer="line" class="">Racing line</button><button data-layer="start" class="on">Start line</button><button data-layer="sectors" class="on">Sectors</button><button data-layer="pit" class="on">Pit lane</button><button data-layer="aero" class="on">Active aero</button><button data-layer="kerbs" class="on">Kerbs</button></div>
+<svg id="trackmap" viewBox="0 188 760 485" role="img" aria-label="Interactive track map"></svg>
+<figcaption>Live data from a 22-lap league race: every incident, pass and barrier hit Spotter logged. Click a layer to switch it.</figcaption>
+</figure>
+
+<p>The map above is real Spotter data, not a mock-up: click the layers to switch them on and off, as on the Track map page.</p>
+<p><strong>Pro (map).</strong> A live map of the circuit that Spotter learns on its own, with every car in its team colours and livery.</p>
+<ul>
+<li><strong>Learned, not drawn:</strong> road edges, kerbs, run-off, walls and the pit lane are learned from the cars' wheels the first time Spotter sees a track, and improve every session. No setup per track.</li>
+<li><strong>On the map:</strong> cars (logos show once a car is big enough), incidents where they happened, the safety car driving its learned pace, and its waiting spot (set with a right-click).</li>
+<li><strong>Panels round the map:</strong> session header, compact leaderboard (click to follow a car), the car on camera, and a race timeline of flags, pit stops and incidents.</li>
+<li><strong>View:</strong> 2D or full 3D (3D package). A side lane has two tabs: what this screen shows, and what the OBS window shows.</li>
+<li><strong>For OBS (OBS package):</strong> a pop-out map window and a 16:9 live window with its own layers and panels, both made to be window-captured.</li>
+</ul>
+<h2 id="driver">Driver</h2>
+<p><img class="tile" src="tiles/driver.png" alt=""></p>
+<p><img class="shot" src="images/123.png" alt="The Driver page header and live strip, tyres, power and fuel, and the damage diagram with tyre and brake temperatures at each corner" loading="lazy"></p>
+<p class="caption">The Driver page header and live strip, tyres, power and fuel, and the damage diagram with tyre and brake temperatures at each corner</p>
+
+<p><img class="shot" src="images/124.png" alt="Pace, stints and sets still available, and the wheels and brakes drawn with their wear, temperatures and pressures" loading="lazy"></p>
+<p class="caption">Pace, stints and sets still available, and the wheels and brakes drawn with their wear, temperatures and pressures</p>
+
+<p><img class="shot" src="images/125.png" alt="Power unit parts and the gearbox with the current gear, each with its wear" loading="lazy"></p>
+<p class="caption">Power unit parts and the gearbox with the current gear, each with its wear</p>
+
+<p><img class="shot" src="images/120.png" alt="Every lap with its sectors and gap to their best, and how they drove their best lap" loading="lazy"></p>
+<p class="caption">Every lap with its sectors and gap to their best, and how they drove their best lap</p>
+
+<p><img class="shot" src="images/121.png" alt="Position by lap with pit stops marked" loading="lazy"></p>
+<p class="caption">Position by lap with pit stops marked</p>
+
+<p><img class="shot" src="images/122.png" alt="The car&#x27;s own incidents: passes made and lost, and penalties" loading="lazy"></p>
+<p class="caption">The car&#x27;s own incidents: passes made and lost, and penalties</p>
+
+<p><strong>Free.</strong> Everything about one car, for the car on camera or any car you pick.</p>
+<ul>
+<li><strong>Damage diagram</strong> of the whole car (wings, floor, sidepods, diffuser, gearbox, engine).</li>
+<li><strong>Power unit</strong> parts and their wear.</li>
+<li><strong>Wheels and brakes:</strong> tyre and brake temperatures, tyre damage, blisters, pressures.</li>
+<li><strong>Gearbox</strong> with the current gear, pit limiter, pitch and roll.</li>
+<li><strong>ERS and fuel</strong>, with a line for the fuel needed to reach the flag.</li>
+<li><strong>Tyre sets:</strong> usable life and lap-time delta of each set.</li>
+<li><strong>SC delta</strong> during safety car periods.</li>
+</ul>
+<p><strong>Further down the page:</strong></p>
+<ul>
+<li><strong>Header:</strong> position, team, tyre and its age, places gained or lost from the grid, stops, interval, last and best lap, and an "on camera" tag.</li>
+<li><strong>Live strip:</strong> speed, gear, RPM with rev lights, throttle, brake and ERS bars, a g-force dot, and Active Aero and Overtake Mode status.</li>
+<li><strong>Tyres:</strong> wear per corner, surface and inner temperatures, laps left on the set, and the time lost per lap to wear.</li>
+<li><strong>Pace:</strong> best lap, best possible lap, best sectors, average of the last 5, consistency, clean laps, and a bar of every lap time.</li>
+<li><strong>Stints and sets:</strong> each stint on a lap bar, and every set still available with its wear, life and lap-time delta.</li>
+<li><strong>Laps:</strong> every lap with its sectors and gap to their best; <strong>Driving:</strong> top speed, full throttle, braking, coasting and peak cornering on their best lap, with a button to open it in Telemetry.</li>
+<li><strong>Position by lap</strong> with pit stops marked, and <strong>the car's own incidents</strong> (passes made and lost, penalties).</li>
+</ul>
+<h2 id="telemetry">Telemetry</h2>
+<p><img class="tile" src="tiles/telemetry.png" alt=""></p>
+<p><img class="shot" src="images/116.png" alt="Russell&#x27;s best lap against Bearman&#x27;s: speed, throttle and brake, gear, steering, RPM, cornering g, wheelspin, tyre and brake temperature, ERS and the gap, with the side panel of stats and corner-by-corner brake points" loading="lazy"></p>
+<p class="caption">Russell&#x27;s best lap against Bearman&#x27;s: speed, throttle and brake, gear, steering, RPM, cornering g, wheelspin, tyre and brake temperature, ERS and the gap, with the side panel of stats and corner-by-corner brake points</p>
+
+<p><img class="shot" src="images/117.png" alt="One chart filling the screen: the speed trace with both drivers&#x27; speeds at the cursor and their place on the mini map" loading="lazy"></p>
+<p class="caption">One chart filling the screen: the speed trace with both drivers&#x27; speeds at the cursor and their place on the mini map</p>
+
+<p><strong>Pro (telemetry).</strong> Any lap against any other, every channel over lap distance, the way TV analysis does it.</p>
+<ul>
+<li><strong>Traces:</strong> speed (km/h), throttle and brake, gear, RPM, steering, cornering g, and the running gap between the two laps in seconds.</li>
+<li><strong>Driver vs driver:</strong> pick a driver and who to compare against; whole lap or zoomed in.</li>
+<li><strong>Corners:</strong> each corner's brake point and apex marked, so you can show exactly where time was won or lost.</li>
+<li><strong>Big charts and full screen</strong> for a broadcast segment; also available as a browser page.</li>
+</ul>
+<p><strong>More channels:</strong> wheelspin, tyre temperature, hottest brake temperature and ERS store, all on the same lap distance with every corner marked. <strong>Side panel:</strong> both drivers' lap, difference, tyre and its age, top speed, full throttle, braking, coasting, wheelspins this lap and this session, where they spin most, and each corner's brake point and apex speed side by side. A mini map shows where the cursor is on track. Click any chart to fill the screen with it.</p>
+<h2 id="tyre-strategy">Tyre strategy</h2>
+<p><img class="tile" src="tiles/tyres.png" alt=""></p>
+<p><img class="shot" src="images/118.png" alt="Tyre strategy on lap 23: every car&#x27;s stints by compound, the current lap marked, the projected rest of each stint, and age, stops, wear, laps left and time lost per lap on the right" loading="lazy"></p>
+<p class="caption">Tyre strategy on lap 23: every car&#x27;s stints by compound, the current lap marked, the projected rest of each stint, and age, stops, wear, laps left and time lost per lap on the right</p>
+
+<p><strong>Free.</strong> Stints, compounds and pit windows across the whole field on one screen, in a MultiViewer-style layout: who has stopped, on what, for how many laps, and who still has to stop.</p>
+<p>Each car's row is its race on a lap scale: every stint as a bar in the compound's colour with its length, the current lap marked, and the projected rest of the stint faded ahead. Columns on the right give tyre age, stops, wear, laps left on the set, and time lost per lap. Retired cars stay greyed out.</p>
+<h2 id="lap-chart">Lap chart</h2>
+<p><img class="tile" src="tiles/chart.png" alt=""></p>
+<p><img class="shot" src="images/119.png" alt="The lap chart with Russell followed: two VSCs and a safety car shaded, pit stops as rings, the rest of the field faded behind" loading="lazy"></p>
+<p class="caption">The lap chart with Russell followed: two VSCs and a safety car shaded, pit stops as rings, the rest of the field faded behind</p>
+
+<p><strong>Free.</strong> Every car's position lap by lap from the grid, filling in live as cars cross the line: the whole race and every position change at a glance.</p>
+<p>Safety car, VSC and red flag periods are shaded bands, pit stops are rings on the lines, and retirements end their line. Hover for places; click a line to follow that driver, who is drawn bold over the rest.</p>
+<h2 id="session">Session</h2>
+<p><img class="tile" src="tiles/session.png" alt=""></p>
+<p><img class="shot" src="images/112.png" alt="The Session page: weather, session length and pit limit, safety cars and VSCs so far, pit window, the hour-ahead forecast, the start lights and every lobby rule" loading="lazy"></p>
+<p class="caption">The Session page: weather, session length and pit limit, safety cars and VSCs so far, pit window, the hour-ahead forecast, the start lights and every lobby rule</p>
+
+<p><img class="shot" src="images/113.png" alt="Speed trap: the fastest through the trap, with the lap it was set on" loading="lazy"></p>
+<p class="caption">Speed trap: the fastest through the trap, with the lap it was set on</p>
+
+<p><img class="shot" src="images/114.png" alt="Pit stops: every stop with its stationary time and lap" loading="lazy"></p>
+<p class="caption">Pit stops: every stop with its stationary time and lap</p>
+
+<p><img class="shot" src="images/115.png" alt="Assists in use: which assists each driver runs" loading="lazy"></p>
+<p class="caption">Assists in use: which assists each driver runs</p>
+
+<p><strong>Free.</strong> The state of the session and the lobby, box by box:</p>
+<table>
+<thead>
+<tr>
+<th>Box</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Race start</td>
+<td>Formation lap, start lights 1–5, lights out</td>
+</tr>
+<tr>
+<td>Lobby rules</td>
+<td>Safety car, damage and other lobby settings; Spotter adapts to them (no SC or damage cards when they're off)</td>
+</tr>
+<tr>
+<td>Assists in use</td>
+<td>Which assists each driver runs</td>
+</tr>
+<tr>
+<td>Speed trap</td>
+<td>Fastest speeds through the trap</td>
+</tr>
+<tr>
+<td>Pit stops</td>
+<td>Every stop with stationary and lane time</td>
+</tr>
+<tr>
+<td>Danger warnings</td>
+<td>The model's warnings this session</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Final classification, and why a car was out</td>
+</tr>
+<tr>
+<td>Lobby</td>
+<td>Drivers, teams and nationalities</td>
+</tr>
+</tbody>
+</table>
+<p>Flags, weather and the safety car are shown here too. A 16:9 start-lights window can be popped out for OBS.</p>
+<p><strong>Across the top:</strong> the weather with track and air temperature, session length and pit-lane speed limit, how many safety cars, VSCs and red flags so far, and the game's pit window. <strong>Forecast:</strong> the game's forecast from now to an hour ahead, with the chance of rain at each step. Lobby rules list every setting: safety car, red flags, formation lap, damage, collisions, corner cutting, unsafe release, parc fermé, equal performance, recovery and flashback limits.</p>
+<h2 id="danger">Danger</h2>
+<p><img class="tile" src="tiles/danger.png" alt=""></p>
+<p><img class="shot" src="images/141.png" alt="This session&#x27;s warnings: the model deciding with the wall rule as a floor, 488 warnings, 119 followed by an incident, flagged 2.3 s before typically, and each warning with its outcome" loading="lazy"></p>
+<p class="caption">This session&#x27;s warnings: the model deciding with the wall rule as a floor, 488 warnings, 119 followed by an incident, flagged 2.3 s before typically, and each warning with its outcome</p>
+
+<p><img class="shot" src="images/142.png" alt="The tunable rules: sliding, snap of oversteer, too fast into a braking zone" loading="lazy"></p>
+<p class="caption">The tunable rules: sliding, snap of oversteer, too fast into a braking zone</p>
+
+<p><img class="shot" src="images/143.png" alt="Severity and cards: critical with a wall close, danger cards on, how long they stay, sound" loading="lazy"></p>
+<p class="caption">Severity and cards: critical with a wall close, danger cards on, how long they stay, sound</p>
+
+<p><strong>Pro (danger).</strong> Crash-risk warnings before an incident happens, so the camera can be there when it does.</p>
+<p>Two layers decide. A <strong>learned model</strong> scores every car each second on 41 signals: the car behind, alongside, the crowd round it, a car ahead sliding or braking, a slow car up the road, pedals and g-forces. Under it sit <strong>rules you can tune</strong>, and the model only takes over once it beats them on races it hasn't seen.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Closing on the same line</td>
+<td>A car is running into the back of the one ahead (sideways gap, time to contact, closing speed)</td>
+</tr>
+<tr>
+<td>Sliding</td>
+<td>The car travels at an angle to where it points (slip angle, speed)</td>
+</tr>
+<tr>
+<td>Snap of oversteer</td>
+<td>The car rotates faster than its cornering explains</td>
+</tr>
+<tr>
+<td>Too fast into a braking zone</td>
+<td>Faster than 95% of laps at that spot, learned per track</td>
+</tr>
+<tr>
+<td>Severity</td>
+<td>Critical when sliding with a wall close ahead</td>
+</tr>
+</tbody>
+</table>
+<p>The page also shows this session's warnings, which layer is deciding, and a "risk needed to warn" slider (lower warns earlier and more often).</p>
+<h2 id="model">Model</h2>
+<p><img class="tile" src="tiles/model.png" alt=""></p>
+<p><img class="shot" src="images/144.png" alt="The Model page: training status, the model in use (75 sessions, 309,631 samples, 19,680 incidents), how it does on sessions it never trained on against the rules alone, and what it has to learn from" loading="lazy"></p>
+<p class="caption">The Model page: training status, the model in use (75 sessions, 309,631 samples, 19,680 incidents), how it does on sessions it never trained on against the rules alone, and what it has to learn from</p>
+
+<p><img class="shot" src="images/145.png" alt="What it pays most attention to: the nearest car, incidents so far, where on the lap, steering, slip angle, speed and more" loading="lazy"></p>
+<p class="caption">What it pays most attention to: the nearest car, incidents so far, where on the lap, steering, slip angle, speed and more</p>
+
+<p>On sessions it never saw, the model warned first about 38% of incidents and 42% of its warnings were followed by one, against 7% and 6% for the rules alone (F1 score 0.402 against 0.065), learned from 75 of the league's own sessions.</p>
+<p><strong>Pro (danger).</strong> Where the danger model is trained and checked, on your own league's races.</p>
+<ul>
+<li><strong>Status and in use:</strong> whether the model or the rules decide right now, and how well each scores.</li>
+<li><strong>What it learns from:</strong> your recordings and the samples taken from them; add old recordings to teach it faster.</li>
+<li><strong>What it pays most attention to:</strong> the signals that weigh most in its decisions.</li>
+<li><strong>Every retrain:</strong> a history of scores. It retrains itself at the end of each session (about 40 s), or on "Train now".</li>
+</ul>
+<h2 id="raycerray">RaycerRay</h2>
+<p><img class="tile" src="tiles/overlays.png" alt=""></p>
+<p><img class="shot" src="images/127.png" alt="RaycerRay in SimHub: connected, 184 overlays seen, 79 showing" loading="lazy"></p>
+<p class="caption">RaycerRay in SimHub: connected, 184 overlays seen, 79 showing</p>
+
+<p><img class="shot" src="images/129.png" alt="Replay and pop-out map layers, and the pop-out telemetry panel" loading="lazy"></p>
+<p class="caption">Replay and pop-out map layers, and the pop-out telemetry panel</p>
+
+<p><strong>Pro (overlays).</strong> For leagues using RaycerRay overlays in SimHub, this page is a full remote that Spotter can also press for you. It presses the same buttons you would in SimHub, so nothing touches the game. It needs a paid RaycerRay tier.</p>
+<ul>
+<li><strong>Every overlay and page button</strong>, including paged ones such as Car information (13 pages) and Leaderboard (12 pages), plus driver pickers for the single- and two-driver overlays.</li>
+<li><strong>Your own layout:</strong> named sections and groups, drag and drop, colours per piece.</li>
+<li><strong>Tap buttons</strong> that run a director rule on the car on camera (overlays and camera views), and stop it on a second tap.</li>
+<li><strong>Stays in sync:</strong> Spotter reads what SimHub reports, presses until each overlay matches, and never fights the remote. When RaycerRay starts with everything showing, Spotter hides it all once.</li>
+<li><strong>Halo with the TV pod:</strong> the HALO overlay follows the TV pod view automatically. Set "your camera key" and the HALO drops the moment you leave the pod.</li>
+<li><strong>Camera view:</strong> this is where Spotter learns each team's TV pod look on your screen.</li>
+<li><strong>Replay and pop-out map layers:</strong> names, pit lane, walls and barriers on or off for those screens.</li>
+<li><strong>Spotter's own SimHub remote</strong> ships with extra buttons RaycerRay's remotes don't show.</li>
+</ul>
+<h2 id="graphics">Graphics</h2>
+<p><img class="tile" src="tiles/graphics.png" alt=""></p>
+<p><img class="shot" src="images/130.png" alt="The halo and tall pop-up boxes: links, the halo&#x27;s lower-half choices (speed, fuel, tyres, gaps, battery, lap, gained/lost, temps, wear, engine), and every pop-up ready to show by hand" loading="lazy"></p>
+<p class="caption">The halo and tall pop-up boxes: links, the halo&#x27;s lower-half choices (speed, fuel, tyres, gaps, battery, lap, gained/lost, temps, wear, engine), and every pop-up ready to show by hand</p>
+
+<p><strong>Pro (graphics).</strong> Spotter's own stream graphics and social-media graphics, in three boxes.</p>
+<p><strong>League graphics.</strong> 31 graphics for socials, designs by Luca Vollath, branded with your league's name, logo and colours. They fill themselves from the session and every field is editable; photos are picked from files. Save as PNG or copy to the clipboard. <strong>Automatic graphics</strong> save a set of PNGs the moment a qualifying or race classification arrives (pole, gaps, top 3, grid, tyres; results, winner, standings, leader table).</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Graphics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Race day</td>
+<td>Race announcement, Results, Starting grid, Qualifying gaps, Pole position, Session top 3, Winner, Team result, Tyre compounds, Driver of the day, Team radio, Grid penalties</td>
+</tr>
+<tr>
+<td>Standings &amp; points</td>
+<td>Standings, Calendar, Championship leader, Leader table, Team battle, Highest position, Title chance, Title scenario, Points</td>
+</tr>
+<tr>
+<td>News &amp; notices</td>
+<td>Stewards decision, Breaking news, Announcement, Headline</td>
+</tr>
+<tr>
+<td>Drivers &amp; teams</td>
+<td>Birthday, Quotes, Season, Lineup (1920×1080), Champion</td>
+</tr>
+</tbody>
+</table>
+<p>All are 1080×1350 unless noted.</p>
+<p><strong>Halo.</strong> A see-through dial for the car on camera, as an OBS Browser Source. A sector timing arc runs over it (lap time, each sector purple, green or yellow), and you choose what the lower half shows.</p>
+<p><strong>Tall pop-ups.</strong> 400×800 graphics that slide in over the stream and go away on their own, as an OBS Browser Source; a demo mode with made-up cars helps you place it.</p>
+<table>
+<thead>
+<tr>
+<th>Pop-up</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Battle</td>
+<td>Interval, 3-lap trend, pedals, tyres, Overtake Mode</td>
+</tr>
+<tr>
+<td>Sector duel</td>
+<td>Last lap's sectors with a live mini map</td>
+</tr>
+<tr>
+<td>Tyre strategy</td>
+<td>Stints for the field</td>
+</tr>
+<tr>
+<td>Race pulse</td>
+<td>Fastest lap, climbers, top speed, the front five</td>
+</tr>
+<tr>
+<td>Lap times</td>
+<td>Top 10 over the last 3 laps</td>
+</tr>
+<tr>
+<td>Lap chart</td>
+<td>Positions lap by lap</td>
+</tr>
+<tr>
+<td>Speed trap</td>
+<td>Fastest through the trap</td>
+</tr>
+<tr>
+<td>Lap 1 recap</td>
+<td>Grid against the order after lap 1</td>
+</tr>
+<tr>
+<td>Pit window</td>
+<td>The window, stops made, and where the car would rejoin if it pitted now</td>
+</tr>
+<tr>
+<td>Stint compare</td>
+<td>Two cars' current stints: average, best, wear, laps left</td>
+</tr>
+<tr>
+<td>As it stands</td>
+<td>This race's points by current order, plus teams</td>
+</tr>
+<tr>
+<td>Penalty watch</td>
+<td>Time penalties, unserved, warnings, corner-cutting warnings</td>
+</tr>
+<tr>
+<td>Teammates</td>
+<td>Head-to-head with the teammate</td>
+</tr>
+<tr>
+<td>What happened</td>
+<td>Retirement, pass, fastest lap or pit stop, with details</td>
+</tr>
+</tbody>
+</table>
+<p>Show any pop-up by hand here, or let the Pop-up rules on the Director page run them. Either way they never move the camera.</p>
+<h2 id="livery">Livery</h2>
+<p><img class="tile" src="tiles/livery.png" alt=""></p>
+<p><strong>Pro (livery).</strong> The 2026 car in each team's colours with your league's own sponsors. Drag to turn it, scroll to zoom.</p>
+<ul>
+<li><strong>The car:</strong> a 2026-regulation model built for Spotter (generic, not any team's design). It is the car drawn for every car in the 3D views.</li>
+<li><strong>Team colours:</strong> main and second colour per team, with sensible defaults.</li>
+<li><strong>Sponsors:</strong> logos on 15+ spots (nose, chassis, sidepods, engine cover, airbox, halo, mirrors, front and rear wings and endplates), per team or for every car. Spots that face up also show on the 2D map's cars once you zoom in.</li>
+<li><strong>3D / 2D switch:</strong> see the car as on the 3D views or from above as on the maps.</li>
+<li><strong>Safety car:</strong> its own livery and sponsor spots (2D for now).</li>
+<li><strong>Damage preview:</strong> how the car looks as damage grows (panels dent and scrape, a wing breaks off from 60%, a tyre at 100% is punctured), from light contact to a lost front wing.</li>
+<li><strong>Onboard camera:</strong> height, forward/back, field of view and look-down for the onboard camera in every 3D view, with a reset to the T-cam.</li>
+</ul>
+<h2 id="director">Director</h2>
+<p><img class="tile" src="tiles/director.png" alt=""></p>
+<p><img class="shot" src="images/131.png" alt="Camera control and the director&#x27;s keys and TV pod rules" loading="lazy"></p>
+<p class="caption">Camera control and the director&#x27;s keys and TV pod rules</p>
+
+<p><img class="shot" src="images/135.png" alt="Automations, written as sentences" loading="lazy"></p>
+<p class="caption">Automations, written as sentences</p>
+
+<p><img class="shot" src="images/136.png" alt="Ground rules underneath your own" loading="lazy"></p>
+<p class="caption">Ground rules underneath your own</p>
+
+<p><img class="shot" src="images/138.png" alt="Pop-up rules with their global limits" loading="lazy"></p>
+<p class="caption">Pop-up rules with their global limits</p>
+
+<p><strong>Pro (director).</strong> The auto camera director: it picks the story worth showing, cuts the game's spectator camera to that car, and chooses TV pod or broadcast view, while you focus on commentary or graphics.</p>
+<p><strong>How it decides:</strong></p>
+<ol>
+<li>A new story arrives with a priority (1–5). It replaces the shot on screen only if it ranks higher, or if it is set to interrupt.</li>
+<li>Your <strong>automations</strong> are checked top to bottom: IF conditions (session type, laps left, gap, rain, pit lane, teammates, tyre age, places gained and more) AND an event, THEN switch the camera now or after the current shot, through a list of view steps. The first match wins.</li>
+<li>If none fit, the built-in <strong>ground rules</strong> cover overtakes, contact and fights, so the camera is never idle. Each can be switched off.</li>
+<li>After the shot, a THEN step decides what's next: stay, the race leader, the closest fight, or the next story.</li>
+</ol>
+<p><strong>Broadcast sense built in:</strong></p>
+<ul>
+<li>Every automatic cut holds at least 7 s; the TV pod has its own minimum stay (default 10 s).</li>
+<li>After a quiet spell (default 45 s) it goes back to the race leader.</li>
+<li>Safety car and VSC: no automatic cuts, straight to the leader.</li>
+<li>The car on camera heading into the pits leaves the TV pod at once.</li>
+<li>It learns how the game's "next car" key cycles and reaches any car in one quick burst of key presses.</li>
+</ul>
+<p><strong>Also on this page:</strong></p>
+<ul>
+<li><strong>Pop-up rules:</strong> which tall pop-up goes up on which event and conditions, per session type, with priority, once or cooldown, and what takes it down (a timer, the gap growing, a pass, a pit stop, a camera change, the lap ending, a flag). Limits keep it calm: one at a time, a minimum gap, a maximum per lap, quiet at the start and in replays. They run with auto mode on or off.</li>
+<li><strong>Overlay defaults:</strong> what RaycerRay overlays go back to when a tap rule stops.</li>
+<li><strong>Automations can also switch RaycerRay overlays</strong> on or off after a delay, and can be bound to tap buttons on the RaycerRay page.</li>
+</ul>
+<h2 id="replay">Replay</h2>
+<p><img class="tile" src="tiles/replay.png" alt=""></p>
+<p><img class="shot" src="images/93.png" alt="The Replay page at 0.1x in Singapore: the 2D map zoomed in on a pack of cars, the timeline below, and the 3D OBS window showing the onboard view" loading="lazy"></p>
+<p class="caption">The Replay page at 0.1x in Singapore: the 2D map zoomed in on a pack of cars, the timeline below, and the 3D OBS window showing the onboard view</p>
+
+<p><img class="shot" src="images/94.png" alt="The same moment in 3D: cars and the safety car on the learned track, with kerbs, pit wall and run-off" loading="lazy"></p>
+<p class="caption">The same moment in 3D: cars and the safety car on the learned track, with kerbs, pit wall and run-off</p>
+
+<p><img class="shot" src="images/95.png" alt="The replay controls: speeds from 0.1x to 2x, loop and focus, the flags, pits and incidents lanes, zoom, 2D/3D and recording buttons" loading="lazy"></p>
+<p class="caption">The replay controls: speeds from 0.1x to 2x, loop and focus, the flags, pits and incidents lanes, zoom, 2D/3D and recording buttons</p>
+
+<p><strong>Controls:</strong> Live, Pause and step back or forward; speeds 0.1x, 0.25x, 0.5x, 1x and 2x; Loop, Focus here and Clear focus. A focus strip under the timeline spreads ±10 s round the moment with every event named. Zoom from the whole track down to 25 m, or follow a car; switch 2D or 3D for this screen and for the OBS window separately; Record, Save replay or Open an old recording.</p>
+<p><strong>Pro (replay; 3D needs the 3D package).</strong> Play back any recorded session with the map, feed, graphics and director all working as if it were live.</p>
+<ul>
+<li><strong>Recording:</strong> auto record (on by default) saves one compressed file per session. With it off, Spotter still keeps the last 4 sessions quietly, and "Save replay" keeps the one you want. A Record/Stop chip starts one by hand.</li>
+<li><strong>Timeline:</strong> lanes for flags, lap starts, pit stops and incidents across the whole session. Click an incident to jump to it with a ±10 s loop around it, for stewarding or a highlight.</li>
+<li><strong>3D replay:</strong> the session rebuilt in Spotter's own 3D world (see below), from any camera. It can be sent to OBS.</li>
+<li><strong>Rehearse or make highlights:</strong> the director, pop-ups and graphics run on a replay too.</li>
+</ul>
+<p><strong>The 3D world</strong> (used by the replay, the track map and the OBS window):</p>
+<ul>
+<li>The learned circuit with real elevation: road, kerbs, run-off, walls, pit lane and garages with crews, grandstands and crowds, marshal posts with flag panels, braking boards, billboards, floodlights at night, wet patches and spray in the rain, start lights, sparks and brake glow.</li>
+<li>Every car with live steering, damage (dents, scuffs, broken wings) and its team livery; the safety car at its learned pace.</li>
+<li><strong>Cameras:</strong> TV, Chase, Onboard (adjustable on the Livery page), TV pod (matched to the game's), Heli, Free, and Auto (follows the director).</li>
+<li><strong>Look:</strong> HDR with bloom, sun flare, shadows, depth of field and lens effects, tuned in Settings.</li>
+</ul>
+<h2 id="map-builder">Map builder</h2>
+<p><img class="tile" src="tiles/builder.png" alt=""></p>
+<p><img class="shot" src="images/140.png" alt="The Map builder on a new track: kerbs and edges coloured locked, building or not sure, barrier hits, corner speeds, and the progress panel (lap driven, track discovered, edges and kerbs locked in, grass, gravel, run-off, walls, pit boxes)" loading="lazy"></p>
+<p class="caption">The Map builder on a new track: kerbs and edges coloured locked, building or not sure, barrier hits, corner speeds, and the progress panel (lap driven, track discovered, edges and kerbs locked in, grass, gravel, run-off, walls, pit boxes)</p>
+
+<p><strong>Free.</strong> Watch a track being learned, kerb by kerb: how much of the lap has been driven, how much of the track is found, which edges and kerbs are locked in and which are still getting there. Also a browser page for OBS, a good pre-show segment on a new circuit.</p>
+<h2 id="stewards">Stewards</h2>
+<p><img class="tile" src="tiles/stewards.png" alt=""></p>
+<p><img class="shot" src="images/97.png" alt="The incident feed grouped by lap: impacts with their g-force, crashes with the damage done, contacts with severity, blue flags, each with a Replay button" loading="lazy"></p>
+<p class="caption">The incident feed grouped by lap: impacts with their g-force, crashes with the damage done, contacts with severity, blue flags, each with a Replay button</p>
+
+<p><img class="shot" src="images/96.png" alt="Session summary and report: counts per category, the drivers most involved, and buttons to copy the report as text, Markdown or CSV" loading="lazy"></p>
+<p class="caption">Session summary and report: counts per category, the drivers most involved, and buttons to copy the report as text, Markdown or CSV</p>
+
+<p><img class="shot" src="images/98.png" alt="Penalties and warnings with who was involved and why, and penalties served" loading="lazy"></p>
+<p class="caption">Penalties and warnings with who was involved and why, and penalties served</p>
+
+<p><img class="shot" src="images/101.png" alt="Safety car and VSC periods logged as they happen: deployed, returning, returned, resume race" loading="lazy"></p>
+<p class="caption">Safety car and VSC periods logged as they happen: deployed, returning, returned, resume race</p>
+
+<p><img class="shot" src="images/104.png" alt="Every pass logged: who passed whom, when and in which sector, each with a Replay button" loading="lazy"></p>
+<p class="caption">Every pass logged: who passed whom, when and in which sector, each with a Replay button</p>
+
+<p><img class="shot" src="images/103.png" alt="Filters: search by name, corner or word, a lap range, every incident type, and any set of drivers" loading="lazy"></p>
+<p class="caption">Filters: search by name, corner or word, a lap range, every incident type, and any set of drivers</p>
+
+<p>Every line says what happened in plain words ("39.8G hit, front right wheel off, front wing gone, retired: terminal damage") and has a <strong>Replay</strong> button that jumps the Replay page to it. Click a line for where it happened and who was in it.</p>
+<p><strong>Free.</strong> A full incident log for race direction.</p>
+<ul>
+<li><strong>Feed grouped by lap,</strong> with tabs per category and counts (contact, penalties, warnings, track limits and so on).</li>
+<li><strong>Detail panel</strong> for each incident with a mini map of where it happened.</li>
+<li><strong>Session summary and a shareable report card.</strong></li>
+<li>With the Replay page, any incident can be watched again on a loop.</li>
+</ul>
+<h2 id="guide">Guide</h2>
+<p><img class="tile" src="tiles/guide.png" alt=""></p>
+<p><strong>Free.</strong> The in-app welcome: a four-step quickstart, the free pages and what each Pro feature adds, with a shortcut to enter a key.</p>
+<h2 id="settings">Settings</h2>
+<p><img class="tile" src="tiles/settings.png" alt=""></p>
+<p><strong>Free.</strong> Everything that sets Spotter up, box by box:</p>
+<table>
+<thead>
+<tr>
+<th>Box</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spotter Pro</td>
+<td>Paste or remove a licence key; removing it frees the key for another PC</td>
+</tr>
+<tr>
+<td>Profiles</td>
+<td>Several setups (race, look and director settings), switched live with a click</td>
+</tr>
+<tr>
+<td>Game</td>
+<td>F1 25 or F1 24</td>
+</tr>
+<tr>
+<td>Connection</td>
+<td>Telemetry port, listening from another PC, the tablet port</td>
+</tr>
+<tr>
+<td>Camera control</td>
+<td>Lives on the Director page: Off, Practice (no key presses) or On</td>
+</tr>
+<tr>
+<td>Card types, Cards on screen, Battles</td>
+<td>Which stories become cards, how many show, and what counts as a battle</td>
+</tr>
+<tr>
+<td>Look, Card colours</td>
+<td>Your league's name, logo and colours (used on graphics too) and the card colours</td>
+</tr>
+<tr>
+<td>3D graphics</td>
+<td>Presets Low / Medium / High / Ultra, or resolution, frame-rate cap, shadows, anti-aliasing, glow, depth of field and lens one by one</td>
+</tr>
+<tr>
+<td>This PC only</td>
+<td>Settings kept per machine, such as window layout</td>
+</tr>
+<tr>
+<td>Start again</td>
+<td>Put a profile's settings back to defaults (the window layout stays)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="obs-setup-every-link">OBS setup: every link</h2>
+<p>All browser pages are served by Spotter on port 8080. On the Spotter PC use <code>http://localhost:8080</code>; from another machine use the Spotter PC's address. Each of these links goes into OBS as a Browser Source, or opens in any browser.</p>
+<table>
+<thead>
+<tr>
+<th>Link</th>
+<th>Use it for</th>
+<th>Size / options</th>
+<th>Package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/graphics/tall</code></td>
+<td>The 14 tall pop-ups</td>
+<td>400×800; <code>?accent=#rrggbb</code> for your colour, <code>?demo</code> to place it with made-up cars</td>
+<td>Graphics</td>
+</tr>
+<tr>
+<td><code>/graphics/halo</code></td>
+<td>The halo dial with sector timing</td>
+<td><code>?demo</code> to place it</td>
+<td>Graphics</td>
+</tr>
+<tr>
+<td><code>/broadcast</code></td>
+<td>Live 2D/3D track map in the browser</td>
+<td>Any size</td>
+<td>OBS</td>
+</tr>
+<tr>
+<td><code>/telemetry</code></td>
+<td>Driver-vs-driver telemetry</td>
+<td>Any size; full-screen button</td>
+<td>Telemetry</td>
+</tr>
+<tr>
+<td><code>/builder</code></td>
+<td>The map being learned, kerb by kerb</td>
+<td>Any size</td>
+<td>Builder</td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>The web app for tablets and second screens</td>
+<td>—</td>
+<td>Free pages free</td>
+</tr>
+<tr>
+<td><code>/remote</code></td>
+<td>Editor for the custom SimHub remotes</td>
+<td>—</td>
+<td>Overlays</td>
+</tr>
+<tr>
+<td><code>/report.md</code>, <code>/report.csv</code></td>
+<td>The stewards' incident report as text or a spreadsheet</td>
+<td>—</td>
+<td>Free</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Window captures</strong> (Window Capture in OBS, method "Windows 10 (1903 and up)"): the pop-out map, the 16:9 live window and the start-lights window, opened from the app.</p>
+<p>Browser sources reload themselves after a Spotter update, so a running stream picks up the new version without touching OBS.</p>
+<h2 id="tablet-web-and-multi-pc">Tablet, web and multi-PC</h2>
+<p>Anyone on your network can open Spotter in a browser, so a co-host, steward or producer can work from a tablet or a second PC.</p>
+<ul>
+<li><strong>Web app</strong> on port 8080 of the Spotter PC: the live feed, map, broadcast view, telemetry and map builder, with the same licence gates as the desktop app.</li>
+<li><strong>Telemetry from another PC:</strong> Spotter can listen for the game's data across the network, so the game and Spotter don't need to share a machine.</li>
+<li><strong>SimHub remote:</strong> Spotter ships its own SimHub dashboard with extra overlay buttons, and a web editor (<code>/remote</code>) to restyle RaycerRay's remotes (positions, titles, colours, what's visible).</li>
+<li><strong>OBS pages reload themselves</strong> after an update, so a running stream picks up new versions without touching OBS.</li>
+</ul>
+<h2 id="how-to-get-spotter">How to get Spotter</h2>
+<p><strong>Download:</strong> the Windows installer is on the <a href="https://github.com/zetenypapp/spotter-releases/releases/latest">Spotter releases page</a>. Spotter runs free straight away; no account needed.</p>
+<p><strong>Buy a key:</strong> message <strong>z3t3ny</strong> on Discord. Say whether you want Everything or which packages, and you get a licence key back.</p>
+<p><strong>Activate:</strong> paste the key into Settings → Spotter Pro. The pages it covers appear right away. Online keys are checked each time Spotter opens and keep working offline for up to 14 days.</p>
+<h3>Free, no key</h3>
+<p>Stories, Driver, Tyre strategy, Session, Stewards, Lap chart and Map builder, plus the Guide, Settings, the leaderboard and the tablet/web view. Recording every session is free too; watching it back is Replay.</p>
+<h3>Prices (per month)</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>What it unlocks</th>
+<th>€/month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Everything</strong></td>
+<td>Every package below</td>
+<td><strong>11.99</strong></td>
+</tr>
+<tr>
+<td>Director</td>
+<td>Auto camera director, automations and rule builder</td>
+<td>2.99</td>
+</tr>
+<tr>
+<td>Graphics</td>
+<td>League graphics, automatic PNGs, halo, tall pop-ups and pop-up rules</td>
+<td>2.49</td>
+</tr>
+<tr>
+<td>OBS</td>
+<td>Pop-out map, live window and the browser broadcast view</td>
+<td>1.99</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>Replay with timeline</td>
+<td>1.19</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>3D views in replay, track map and OBS</td>
+<td>1.08</td>
+</tr>
+<tr>
+<td>Track map</td>
+<td>Track map screen</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td>Danger</td>
+<td>Danger model and warnings</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>Telemetry</td>
+<td>Driver-vs-driver telemetry</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>RaycerRay</td>
+<td>RaycerRay overlays page and link</td>
+<td>0.49</td>
+</tr>
+<tr>
+<td>Livery</td>
+<td>Livery page (team colours and sponsor logos)</td>
+<td>0.39</td>
+</tr>
+</tbody>
+</table>
+<p>Bought one by one, the packages add up to €12.71, so Everything saves €0.72 a month. Pages a key doesn't cover are hidden rather than shown locked, so the app stays clean.</p>
+<h2 id="faq-and-limits">FAQ and limits</h2>
+<p><strong>Is it safe with EA's anti-cheat?</strong> Yes. Spotter only uses the official UDP telemetry, a screen read and normal key presses; it never touches game memory or the game process.</p>
+<p><strong>Does it work with SimHub?</strong> Yes. Run SimHub on the game's port and Spotter on the next one (default 20778), or forward from SimHub.</p>
+<p><strong>Do I need to set up each track?</strong> No. Maps learn themselves while you spectate and improve each session. The safety car's waiting spot can be set by right-clicking the map.</p>
+<p><strong>Can it pick a car directly?</strong> The game has no "go to car" key, so the director steps through cars with the game's own keys at high speed. It learns the order and takes the short way round.</p>
+<p><strong>Known limits, set by what the game sends:</strong></p>
+<ul>
+<li>No season standings in telemetry: "As it stands" shows this race's points only; season tables are typed into the league graphics.</li>
+<li>Detailed motion data is sent for the player's own car only, so lockups and similar player-only signals aren't used.</li>
+<li>AI cars always have ABS, so there are no real lockups to detect.</li>
+<li>Tyre pressure doesn't drop on a puncture in F1 25; Spotter detects punctures from tyre damage instead.</li>
+</ul></main><div id="zoom"><img alt=""></div><script>
+const z=document.getElementById('zoom');document.querySelectorAll('img.shot').forEach(i=>i.onclick=()=>{z.firstChild.src=i.src;z.style.display='grid'});z.onclick=()=>z.style.display='none';
+</script><script>
+const MAP = {"geo":{"road":"M724 441 722 426 720 412 718 398 716 384 714 369 712 355 710 341 708 326 706 312 703 298 701 284 700 269 699 255 695 242 690 232 677 227 665 222 652 218 642 209 632 206 625 216 623 230 622 243 624 257 628 271 633 284 638 298 643 311 648 325 651 339 653 354 655 369 652 384 641 394 627 399 611 398 597 398 583 398 568 397 554 396 539 395 525 395 511 394 496 393 482 392 467 391 453 390 438 387 424 384 411 379 397 374 384 367 371 360 359 353 347 345 334 337 322 330 310 322 298 315 286 308 273 303 262 305 254 315 246 326 240 339 233 353 227 366 218 379 203 382 190 373 181 361 173 348 164 338 153 329 141 325 129 329 119 339 112 351 105 364 99 377 92 390 85 402 78 415 72 428 65 441 58 453 50 466 42 478 35 490 30 502 35 514 45 523 57 528 71 534 80 545 81 561 81 574 88 586 99 595 111 602 123 612 131 624 138 636 147 644 155 636 157 622 159 607 161 593 163 579 166 565 168 550 170 536 173 522 176 508 179 494 182 480 186 465 191 452 196 438 201 424 207 411 214 398 229 397 242 406 253 416 264 426 274 436 285 445 296 453 308 461 321 466 334 470 348 473 362 475 376 475 391 476 405 477 419 477 434 478 448 478 463 479 477 479 491 480 506 480 520 480 535 481 550 486 557 498 560 512 568 522 581 526 595 527 609 527 623 528 638 529 652 530 667 531 681 532 694 531 706 527 715 516 721 505 728 492 727 479 727 465 725 451 730 450 732 464 734 479 734 494 726 508 718 520 709 531 696 537 681 537 666 537 652 536 637 535 623 534 609 532 594 532 579 531 565 525 555 515 553 500 547 490 534 487 520 486 506 486 491 485 477 485 462 484 448 484 433 483 419 483 405 482 390 482 376 481 361 480 347 479 332 476 318 472 306 466 293 458 281 450 270 440 259 430 249 420 239 410 228 402 217 401 211 413 206 426 201 440 196 453 192 467 188 481 185 495 182 509 179 523 176 537 174 551 172 566 169 580 167 594 165 608 163 623 159 638 147 648 133 640 126 627 118 616 108 607 96 599 84 589 77 576 76 561 75 547 69 538 55 534 42 528 31 517 25 502 31 488 38 475 45 463 52 450 59 438 66 425 73 412 80 400 87 387 93 374 100 361 107 348 114 335 126 324 140 320 155 324 168 333 178 345 186 357 194 369 205 377 215 375 222 363 228 350 234 337 242 324 250 312 260 301 274 299 288 303 300 310 313 317 326 325 338 332 350 340 362 348 374 355 387 362 400 368 413 374 426 378 440 381 454 384 468 385 482 386 497 387 511 388 525 389 540 389 554 390 569 391 583 392 597 393 612 394 625 394 638 390 648 382 650 368 648 355 646 341 642 327 638 313 632 300 627 287 622 273 618 259 617 244 618 229 620 214 630 202 644 204 654 214 667 218 679 222 692 228 700 239 704 254 706 268 708 283 710 297 712 311 714 326 716 340 718 354 720 368 722 383 724 397 726 411 728 426 729 440 Z","line":"M728 440 726 426 724 412 722 397 720 383 718 369 716 354 714 340 712 326 710 312 709 297 707 283 705 269 703 254 698 240 690 232 677 226 665 222 654 215 642 207 632 206 622 215 619 229 619 244 621 258 625 272 630 286 635 299 641 312 646 326 650 340 652 354 653 369 648 382 639 392 626 397 611 398 597 397 583 396 568 395 554 394 539 393 525 392 511 392 496 391 482 390 468 389 453 387 439 384 425 381 412 376 399 371 386 365 373 358 361 350 348 342 336 334 324 326 312 319 300 311 287 304 274 300 261 303 251 312 243 324 236 338 230 351 224 364 215 376 204 378 192 370 184 359 176 346 166 335 154 327 141 324 128 328 117 337 109 350 102 363 96 375 89 388 82 401 75 414 68 426 62 439 54 451 47 464 39 476 32 488 29 502 33 516 43 526 56 532 69 538 76 547 79 561 81 574 87 586 98 596 110 604 121 614 129 625 136 638 147 644 156 636 160 622 162 608 165 594 167 579 169 565 172 551 174 537 176 523 179 508 182 494 185 480 189 466 193 452 198 439 202 425 207 411 216 401 229 399 242 407 252 417 262 428 272 438 283 447 295 456 307 463 320 469 333 473 347 476 362 477 376 478 390 479 405 479 419 480 434 480 448 481 462 481 477 482 491 482 506 483 520 484 535 485 548 490 554 500 559 512 567 523 580 529 594 531 609 532 623 532 638 533 652 534 666 535 681 536 695 534 707 529 718 519 726 507 731 493 733 479 732 464 730 450 Z","kerbs":"M693 239 692 234 689 232 686 230 682 228 M673 225 669 224 665 222 661 220 655 221 652 218 M645 211 641 209 638 207 635 206 632 207 629 209 M653 354 653 359 M616 399 611 399 607 398 602 398 M270 301 266 302 M145 326 141 325 137 325 133 327 M30 497 30 502 M81 574 83 578 85 582 M144 642 147 644 150 643 M205 416 207 411 209 407 212 403 214 398 M234 400 238 403 M560 512 562 516 564 519 568 522 572 524 M694 531 699 532 703 530 706 527 709 523 M717 513 719 509 721 505 723 501 725 497 727 492 726 488 726 483 M674 221 670 219 667 218 M658 217 654 214 M620 214 620 219 619 224 618 229 M649 378 648 382 646 385 642 388 M296 308 292 306 288 303 283 301 278 299 274 299 M257 304 253 308 250 312 247 316 M211 377 208 378 M33 483 31 488 M38 525 42 528 M60 535 64 536 M72 541 74 543 M217 402 220 400 M547 491 550 493 552 496 M585 531 589 532 594 532 599 532 604 532 M681 537 686 537 691 537 M716 524 719 520 721 516 724 512 727 508 732 504 M735 489 735 484 734 479 M733 469 732 464 732 459 731 455 730 450 730 445 729 440","walls":"M719 421 716 403 715 399 M658 227 645 216 M625 231 624 235 624 238 624 241 624 248 M639 402 632 400 626 399 623 400 M245 334 249 332 M113 353 115 351 112 358 110 360 108 363 106 369 96 387 M86 582 101 595 M153 627 154 624 155 617 155 614 155 609 157 607 156 604 M242 406 244 407 M559 485 563 494 M569 518 567 516 571 520 576 523 580 525 591 526 601 526 M731 440 730 435 729 433 729 430 728 427 M638 195 633 194 627 195 M626 393 619 393 611 392 604 391 600 392 591 391 586 390 580 390 576 390 M234 333 225 348 M195 366 194 363 191 361 M74 566 75 569 75 572 M245 418 249 422 253 426 255 428 M553 509 554 513 555 516 562 525 573 530 577 531 581 532 586 532 M736 463 731 446 731 443","pit":"M719 442 719 440 718 438 718 435 718 433 717 431 717 428 717 426 716 423 716 421 716 419 715 416 715 414 715 412 714 409 714 407 714 404 713 402 713 400 713 397 712 395 712 393 712 390 712 388 711 385 711 383 711 381 710 378 710 376 710 374 709 371 709 369 708 366 708 364 708 362 708 359 707 357 707 354 707 352 706 350 706 347 706 345 705 343 705 340 705 338 704 335 704 333 704 331 703 328 703 326 703 324 702 321 702 319 702 316 701 314 701 312 701 309 701 307 700 304 700 302 700 300 699 297 699 295 699 292 699 290 698 288 698 285 698 283 698 281 697 278 697 276 697 273 697 271 696 269 696 266 696 264 695 262 695 259 695 257 695 255 694 252 694 250 694 248 693 246 692 244 692 242 691 240 690 239 690 238 689 237 688 236 687 235 685 235 684 234 682 234 680 233 678 232 675 231 673 231 671 230 669 229 666 228 664 227 662 226 660 224 658 223 656 222 654 220 653 219 651 217 649 216 603 528 606 528 609 529 612 529 615 529 618 529 621 529 623 529 626 529 629 529 632 529 634 529 637 529 639 530 642 530 644 530 646 530 649 530 651 530 654 531 656 531 658 531 661 531 663 531 665 531 668 531 670 531 673 531 675 531 677 531 680 531 682 531 685 531 687 531 689 530 692 530 694 530 696 529 697 529 699 528 701 527 702 527 703 526 705 524 706 523 707 521 709 520 710 518 712 516 713 514 714 512 715 510 717 508 718 506 719 504 720 502 721 500 722 498 723 496 723 494 724 492 724 490 724 487 724 486 724 484 724 482 724 480 724 478 724 476 723 474 723 471 723 469 722 467 722 464 722 462 721 459 721 457 721 455 721 452 720 450 720 448 720 445","aero":"M732 464 731 459 731 455 730 450 729 445 728 440 728 435 727 431 726 426 725 421 725 416 724 412 723 407 722 402 722 397 721 393 720 388 720 383 719 378 718 374 718 369 717 364 716 359 716 354 715 350 715 345 714 340 713 335 713 331 712 326 711 321 711 316 710 312 710 307 709 302 709 297 708 292 707 288 707 283 706 278 706 273 705 269 704 264 704 259 703 254 702 249 700 245 M597 397 592 397 587 396 583 396 578 396 573 395 568 395 563 395 559 394 554 394 549 394 544 393 539 393 535 393 530 393 525 392 520 392 516 392 511 392 506 391 501 391 496 391 492 390 487 390 482 390 477 390 472 389 468 389 463 388 458 388 453 387 448 386 444 385 439 384 434 383 430 382 425 381 421 379 416 378 412 376 407 375 403 373 399 371 394 369 390 367 386 365 381 362 377 360 373 358 369 355 365 353 361 350 357 348 352 345 348 342 344 340 340 337 336 334 332 332 328 329 324 326 320 324 316 321 312 319 308 316 M102 363 100 367 98 371 96 375 93 380 91 384 89 388 87 392 84 397 82 401 80 405 78 409 75 414 73 418 71 422 68 426 66 430 64 435 62 439 59 443 57 447 54 451 52 455 49 460 47 464 44 468 42 472 39 476 M165 589 166 584 167 579 168 575 168 570 169 565 170 560 171 556 172 551 172 546 173 541 174 537 175 532 176 527 176 523 177 518 178 513 179 508 180 504 181 499 182 494 183 490 184 485 185 480 186 476 188 471 189 466 190 462 192 457 193 452 194 448 196 443 198 439 M269 434 272 438 276 441 279 444 283 447 287 450 291 453 295 456 299 458 303 461 307 463 311 465 316 467 320 469 324 470 328 472 333 473 338 474 342 475 347 476 352 476 357 477 362 477 366 478 371 478 376 478 381 479 386 479 390 479 395 479 400 479 405 479 410 480 414 480 419 480 424 480 429 480 434 480 438 481 443 481 448 481 453 481 458 481 462 481 467 482 472 482 477 482 482 482 486 482 491 482 496 483 501 483 506 483 511 483 515 483","sec1":"M728 440 728 435 727 431 726 426 725 421 725 416 724 412 723 407 722 402 722 397 721 393 720 388 720 383 719 378 718 374 718 369 717 364 716 359 716 354 715 350 715 345 714 340 713 335 713 331 712 326 711 321 711 316 710 312 710 307 709 302 709 297 708 292 707 288 707 283 706 278 706 273 705 269 704 264 704 259 703 254 702 249 700 245 698 240 695 237 693 234 690 232 686 229 682 228 677 226 673 225 669 224 665 222 661 220 658 218 654 215 650 212 646 209 642 207 638 206 635 206 632 206 628 208 625 211 622 215 621 220 619 224 619 229 618 234 618 239 619 244 619 249 620 253 621 258 622 263 623 267 625 272 626 277 628 281 630 286 632 290 634 294 635 299 637 303 639 308 641 312 643 317 644 321 646 326 647 330 649 335 650 340 651 345 652 349 652 354 653 359 653 364 653 369 652 374 650 378 648 382 646 385 643 389 639 392 635 394 631 396 626 397 621 398 616 398 611 398 607 398 602 398 597 397 592 397 587 396 583 396 578 396 573 395 568 395 563 395 559 394 554 394 549 394 544 393 539 393 535 393 530 393 525 392 520 392 516 392 511 392 506 391 501 391 496 391 492 390 487 390 482 390 477 390 472 389 468 389 463 388 458 388 453 387 448 386 444 385 439 384 434 383 430 382 425 381 421 379 416 378 412 376 407 375 403 373 399 371 394 369 390 367 386 365 381 362 377 360 373 358 369 355 365 353 361 350 357 348 352 345 348 342 344 340 340 337 336 334","sec2":"M336 334 332 332 328 329 324 326 320 324 316 321 312 319 308 316 304 314 300 311 296 309 292 306 287 304 283 302 278 301 274 300 270 300 266 301 261 303 257 305 254 309 251 312 248 316 245 320 243 324 240 329 238 333 236 338 234 342 232 347 230 351 228 355 226 360 224 364 221 368 219 372 215 376 212 378 208 379 204 378 200 377 196 374 192 370 189 367 186 363 184 359 181 355 179 350 176 346 173 342 169 339 166 335 162 332 158 329 154 327 149 325 145 324 141 324 136 325 132 326 128 328 124 331 120 334 117 337 114 341 111 346 109 350 107 354 105 358 102 363 100 367 98 371 96 375 93 380 91 384 89 388 87 392 84 397 82 401 80 405 78 409 75 414 73 418 71 422 68 426 66 430 64 435 62 439 59 443 57 447 54 451 52 455 49 460 47 464 44 468 42 472 39 476 37 480 34 484 32 488 31 493 30 497 29 502 30 506 31 511 33 516 36 520 39 523 43 526 47 528 52 530 56 532 60 533 65 535 69 538 72 540 74 543 76 547 78 551 78 556 79 561 79 566 80 570 81 574 82 579 84 583 87 586 90 590 94 593 98 596 102 599 106 601 110 604 114 607 117 610 121 614 124 617 126 621 129 625 131 629 133 634 136 638 139 641 143 643 147 644 150 643 153 640 156 636 158 632 159 627 160 622 161 617 162 613 162 608 163 603 164 598 165 594 165 589 166 584 167 579 168 575 168 570 169 565 170 560 171 556 172 551 172 546 173 541 174 537 175 532 176 527 176 523 177 518 178 513 179 508 180 504 181 499 182 494 183 490 184 485 185 480 186 476 188 471 189 466 190 462 192 457","sec3":"M192 457 193 452 194 448 196 443 198 439 199 434 201 429 202 425 204 420 206 416 207 411 210 407 213 403 216 401 220 399 224 399 229 399 234 401 238 404 242 407 245 410 249 414 252 417 255 421 258 424 262 428 265 431 269 434 272 438 276 441 279 444 283 447 287 450 291 453 295 456 299 458 303 461 307 463 311 465 316 467 320 469 324 470 328 472 333 473 338 474 342 475 347 476 352 476 357 477 362 477 366 478 371 478 376 478 381 479 386 479 390 479 395 479 400 479 405 479 410 480 414 480 419 480 424 480 429 480 434 480 438 481 443 481 448 481 453 481 458 481 462 481 467 482 472 482 477 482 482 482 486 482 491 482 496 483 501 483 506 483 511 483 515 483 520 484 525 484 530 484 535 485 539 486 544 487 548 490 551 492 553 496 554 500 556 504 557 508 559 512 561 516 564 520 567 523 571 525 575 528 580 529 585 530 589 531 594 531 599 532 604 532 609 532 614 532 618 532 623 532 628 532 633 533 638 533 642 533 647 534 652 534 657 534 661 535 666 535 671 535 676 536 681 536 686 536 690 535 695 534 700 532 703 531 707 529 711 526 715 523 718 519 721 516 724 512 726 507 728 503 730 498 731 493 732 489 733 484 733 479 733 474 733 469 732 464 731 459 731 455 730 450 729 445 728 440","start":"M723 441 729 440"},"pts":{"car":[[401,480,"PIA","#FF8000"],[316,467,"VER","#3671C6"],[152,641,"HUL","#F50537"],[133,633,"P\u00c9R","#D4AF37"],[82,579,"ALO","#229971"],[80,570,"SAI","#64C4FF"],[79,566,"LEC","#E80020"],[144,324,"ALB","#64C4FF"],[169,338,"COL","#FF87BC"],[224,363,"RUS","#27F4D2"],[647,384,"BOR","#F50537"],[653,370,"BOT","#D4AF37"],[699,292,"HAM","#E80020"],[702,527,"NOR","#FF8000"],[37,520,"LIN","#6692FF"]],"corner":[[695,237,"1","117"],[632,206,"2","75"],[646,385,"3","122"],[266,301,"4","101"],[208,379,"5","73"],[136,325,"6","109"],[30,506,"7","110"],[74,543,"8","90"],[84,583,"9","136"],[117,610,"10","154"],[147,644,"11","62"],[220,399,"12","80"],[316,467,"13","219"],[551,492,"14","89"],[567,523,"15","123"],[703,531,"16","162"]],"incident":[[598,397,"",""],[565,521,"",""],[83,581,"",""],[266,300,"",""],[158,617,"",""],[719,519,"",""],[87,589,"",""],[268,301,"",""],[719,516,"",""],[574,530,"",""],[597,529,"",""],[593,531,"",""],[593,530,"",""],[577,531,"",""],[244,417,"",""],[640,206,"",""],[161,606,"",""],[730,454,"",""],[247,419,"",""],[730,434,"",""],[731,459,"",""],[550,492,"",""],[622,399,"",""],[604,529,"",""],[660,218,"",""],[571,526,"",""],[159,626,"",""],[29,501,"",""],[705,530,"",""],[590,531,"",""],[589,530,"",""],[99,370,"",""],[101,368,"",""],[213,376,"",""],[302,313,"",""],[307,316,"",""],[21,505,"",""],[110,358,"",""],[563,519,"",""],[258,303,"",""],[697,238,"",""],[265,431,"",""],[208,378,"",""],[304,314,"",""],[553,495,"",""],[727,448,"",""],[728,446,"",""],[688,231,"",""],[421,379,"",""],[90,591,"",""],[90,590,"",""],[156,612,"",""],[76,545,"",""],[28,504,"",""],[210,378,"",""],[623,397,"",""],[651,374,"",""],[648,384,"",""],[649,345,"",""],[632,207,"",""],[627,208,"",""],[643,209,"",""],[701,249,"",""],[694,236,"",""],[694,238,"",""],[686,230,"",""],[703,255,"",""],[683,228,"",""],[683,227,"",""],[697,240,"",""]],"pass":[[601,397,"",""],[706,274,"",""],[196,444,"",""],[723,406,"",""],[244,322,"",""],[251,313,"",""],[280,301,"",""],[508,484,"",""],[682,536,"",""],[674,225,"",""],[312,319,"",""],[718,368,"",""],[704,260,"",""],[728,438,"",""],[728,441,"",""],[710,307,"",""],[713,336,"",""],[719,374,"",""],[725,415,"",""],[707,357,"",""],[657,217,"",""],[705,266,"",""],[716,355,"",""],[726,422,"",""],[711,321,"",""],[713,332,"",""],[708,363,"",""],[717,362,"",""],[719,376,"",""],[719,380,"",""],[726,425,"",""],[722,399,"",""],[713,401,"",""],[729,446,"",""],[723,400,"",""],[733,473,"",""],[715,522,"",""],[724,415,"",""],[602,531,"",""],[705,525,"",""],[594,530,"",""],[230,399,"",""],[248,413,"",""],[316,323,"",""],[411,376,"",""],[709,304,"",""],[715,353,"",""],[724,411,"",""],[732,460,"",""],[710,527,"",""],[505,391,"",""],[644,389,"",""],[418,378,"",""],[202,425,"",""],[298,310,"",""],[259,303,"",""],[324,326,"",""],[721,393,"",""],[550,490,"",""],[721,516,"",""],[619,225,"",""],[494,483,"",""],[633,206,"",""],[673,224,"",""],[682,228,"",""],[239,404,"",""],[217,401,"",""],[186,472,"",""],[705,276,"",""],[243,408,"",""],[39,475,"",""],[83,401,"",""],[586,395,"",""],[531,391,"",""],[591,395,"",""],[618,529,"",""],[609,529,"",""],[606,532,"",""],[641,391,"",""],[692,234,"",""],[697,238,"",""],[705,290,"",""],[163,597,"",""],[502,484,"",""],[36,518,"",""],[261,302,"",""],[279,301,"",""],[368,355,"",""],[709,370,"",""],[716,420,"",""],[718,432,"",""],[710,376,"",""],[714,408,"",""],[717,426,"",""],[727,430,"",""],[731,458,"",""],[715,512,"",""],[720,385,"",""],[732,465,"",""],[733,478,"",""],[727,504,"",""],[730,449,"",""],[719,518,"",""],[689,535,"",""],[590,529,"",""],[677,536,"",""],[589,528,"",""],[733,480,"",""],[589,531,"",""],[614,531,"",""],[228,399,"",""],[166,584,"",""],[170,555,"",""],[63,436,"",""],[89,391,"",""],[123,331,"",""],[146,324,"",""],[199,377,"",""],[236,336,"",""],[272,300,"",""],[353,346,"",""],[637,301,"",""],[630,283,"",""],[636,206,"",""],[731,452,"",""],[714,523,"",""],[29,503,"",""],[30,496,"",""],[77,412,"",""],[93,379,"",""],[97,372,"",""],[105,357,"",""],[247,319,"",""],[265,431,"",""],[716,348,"",""],[720,379,"",""],[712,388,"",""],[730,443,"",""],[712,395,"",""],[575,527,"",""],[665,223,"",""],[282,447,"",""],[364,352,"",""],[243,326,"",""],[687,230,"",""],[177,515,"",""],[267,300,"",""],[701,248,"",""],[450,481,"",""],[679,226,"",""],[699,242,"",""],[374,478,"",""],[291,306,"",""],[497,484,"",""],[168,566,"",""],[30,505,"",""],[47,462,"",""],[730,499,"",""],[700,532,"",""],[166,585,"",""],[142,643,"",""],[162,613,"",""],[101,364,"",""],[196,374,"",""],[201,378,"",""],[213,377,"",""],[256,307,"",""],[285,303,"",""],[339,337,"",""],[630,396,"",""],[648,381,"",""],[626,398,"",""],[645,388,"",""],[653,364,"",""],[651,351,"",""],[643,320,"",""],[619,243,"",""],[623,258,"",""],[618,234,"",""],[620,221,"",""],[651,211,"",""],[642,208,"",""],[647,208,"",""],[646,211,"",""],[662,220,"",""],[653,215,"",""],[693,235,"",""],[700,243,"",""],[699,247,"",""],[701,267,"",""],[702,274,"",""],[708,295,"",""],[712,317,"",""],[708,312,"",""],[719,407,"",""],[713,355,"",""],[714,373,"",""]],"hit":[[627,195,"",""],[563,494,"",""],[581,531,"",""],[607,398,"",""],[618,232,"",""],[54,531,"",""],[91,592,"",""],[32,494,"",""],[586,531,"",""],[154,624,"",""],[75,569,"",""],[195,366,"",""],[555,516,"",""],[235,333,"",""],[111,358,"",""],[153,628,"",""],[120,614,"",""],[568,518,"",""],[602,397,"",""],[184,360,"",""],[249,421,"",""],[559,486,"",""],[111,604,"",""],[623,399,"",""],[604,398,"",""],[603,392,"",""],[245,333,"",""],[110,360,"",""],[101,596,"",""],[108,352,"",""],[245,418,"",""],[423,385,"",""],[79,569,"",""],[38,477,"",""],[596,397,"",""],[612,532,"",""],[191,361,"",""],[553,509,"",""],[624,235,"",""],[619,393,"",""],[319,468,"",""],[626,393,"",""],[357,351,"",""],[345,337,"",""],[317,321,"",""],[30,516,"",""],[245,410,"",""],[577,531,"",""],[205,382,"",""],[724,481,"",""],[638,528,"",""],[80,572,"",""],[85,582,"",""],[80,555,"",""],[114,351,"",""],[580,525,"",""],[567,516,"",""],[79,559,"",""],[464,480,"",""],[615,532,"",""],[107,354,"",""],[554,513,"",""],[600,392,"",""],[105,599,"",""],[158,628,"",""],[160,619,"",""],[593,397,"",""],[574,529,"",""],[165,556,"",""],[105,369,"",""],[307,462,"",""],[530,393,"",""],[178,346,"",""],[638,195,"",""],[183,496,"",""],[659,227,"",""],[113,353,"",""],[118,612,"",""],[249,331,"",""],[114,610,"",""],[62,535,"",""],[624,238,"",""],[157,604,"",""],[96,595,"",""],[83,585,"",""],[87,589,"",""],[591,392,"",""],[570,520,"",""],[256,427,"",""],[51,530,"",""],[159,625,"",""],[158,631,"",""],[735,463,"",""],[724,404,"",""],[618,227,"",""],[731,446,"",""],[719,421,"",""],[624,248,"",""],[730,443,"",""],[716,402,"",""],[632,400,"",""],[238,338,"",""],[586,391,"",""],[93,594,"",""],[673,535,"",""],[157,635,"",""],[729,430,"",""],[578,396,"",""],[109,601,"",""],[193,371,"",""],[191,370,"",""],[112,345,"",""],[102,363,"",""],[644,534,"",""],[562,525,"",""],[730,436,"",""],[728,427,"",""],[729,433,"",""],[595,531,"",""],[157,607,"",""],[256,420,"",""],[107,363,"",""],[79,565,"",""],[101,365,"",""],[583,397,"",""],[114,342,"",""],[633,195,"",""],[89,590,"",""],[111,348,"",""],[599,397,"",""],[95,386,"",""],[722,388,"",""],[721,384,"",""],[626,399,"",""],[620,398,"",""],[725,410,"",""],[724,401,"",""],[613,398,"",""],[576,390,"",""],[95,375,"",""],[611,393,"",""],[586,397,"",""],[730,440,"",""],[536,388,"",""],[600,532,"",""],[591,526,"",""],[75,566,"",""],[580,391,"",""],[716,398,"",""],[610,398,"",""],[625,231,"",""],[75,572,"",""],[250,309,"",""],[195,374,"",""],[601,527,"",""],[226,349,"",""],[155,617,"",""],[184,494,"",""],[688,537,"",""],[117,337,"",""],[646,215,"",""],[125,620,"",""],[79,563,"",""],[242,406,"",""],[244,408,"",""],[261,423,"",""],[127,332,"",""],[157,639,"",""],[623,241,"",""],[156,609,"",""],[254,426,"",""],[382,476,"",""],[439,382,"",""],[639,401,"",""],[159,622,"",""],[576,523,"",""],[589,531,"",""],[163,602,"",""],[164,598,"",""],[156,614,"",""],[194,364,"",""],[56,532,"",""],[466,481,"",""],[568,396,"",""],[575,396,"",""],[66,438,"",""]]}};
+(function () {
+  const svg = document.getElementById('trackmap'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const on = {}; document.querySelectorAll('.map-buttons button').forEach(b => on[b.dataset.layer] = b.classList.contains('on'));
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+  const path = (d, attrs) => el('path', Object.assign({d: d || '', fill: 'none'}, attrs));
+  const pts = k => MAP.pts[k] || [];
+  function draw() {
+    svg.innerHTML = '';
+    el('rect', {x: 0, y: 188, width: 760, height: 485, rx: 10, fill: '#101216'});
+    path(MAP.geo.road, {fill: '#2b2e35', stroke: '#3a3e46'});
+    if (on.kerbs) { path(MAP.geo.kerbs, {stroke: '#e23d3d', 'stroke-width': 2.4}); path(MAP.geo.kerbs, {stroke: '#f1f2f4', 'stroke-width': 2.4, 'stroke-dasharray': '4 4'}); }
+    if (on.sectors) [['sec1', '#e23d3d'], ['sec2', '#3d8fe2'], ['sec3', '#e2c73d']].forEach(([k, c]) => path(MAP.geo[k], {stroke: c, 'stroke-width': 3, 'stroke-opacity': .85}));
+    if (on.line) path(MAP.geo.line, {stroke: '#fff', 'stroke-opacity': .55, 'stroke-width': 1.3});
+    if (on.aero) path(MAP.geo.aero, {stroke: '#3daee2', 'stroke-width': 4, 'stroke-opacity': .8});
+    if (on.walls) path(MAP.geo.walls, {stroke: '#9aa0aa', 'stroke-width': 1.5});
+    if (on.pit) path(MAP.geo.pit, {stroke: '#e2a23d', 'stroke-width': 2, 'stroke-dasharray': '5 3'});
+    if (on.start) path(MAP.geo.start, {stroke: '#fff', 'stroke-width': 4, 'stroke-dasharray': '2 2'});
+    if (on.hits) pts('hit').forEach(([x, y]) => path(`M${x - 3} ${y - 3}l6 6m0 -6l-6 6`, {stroke: '#e2903d', 'stroke-width': 1.6}));
+    if (on.corners) pts('corner').forEach(([x, y, n, s]) => { el('circle', {cx: x, cy: y, r: 8, fill: '#101216', stroke: '#8a909a'}); el('text', {x: x, y: y + 4, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#d8dbe0'}, n); if (on.speeds) el('text', {x: x, y: y + 20, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#d8dbe0'}, s + ' km/h'); });
+    if (on.passes) pts('pass').forEach(([x, y]) => el('circle', {cx: x, cy: y, r: 4, fill: '#3daee2', 'fill-opacity': .85}));
+    if (on.incidents) pts('incident').forEach(([x, y]) => el('circle', {cx: x, cy: y, r: 5, fill: '#e23d3d', stroke: '#fff', 'stroke-width': 1}));
+    if (on.everyone) pts('car').forEach(([x, y, code, c]) => { el('circle', {cx: x, cy: y, r: 4.5, fill: c, stroke: '#101216'}); el('text', {x: x + 7, y: y - 6, 'font-size': 11, 'font-weight': 600, fill: '#fff'}, code); });
+  }
+  document.querySelectorAll('.map-buttons button').forEach(b => b.addEventListener('click', () => { on[b.dataset.layer] = !on[b.dataset.layer]; b.classList.toggle('on'); draw(); }));
+  draw();
+})();
+</script></body></html>

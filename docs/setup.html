@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotter — Setup guide</title><style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/Inter-Bold.ttf);font-weight:700}
+@font-face{font-family:Grotesk;src:url(fonts/SpaceGrotesk-Bold.ttf);font-weight:700}
+:root{--bg:#0f1114;--rail:#090b0d;--panel:#16191e;--panel2:#1d2026;--line:#2a2e36;--text:#e8eaee;--mute:#9aa0aa;--accent:#30e884}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.6 Inter,system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:270px;background:var(--rail);border-right:1px solid var(--line);overflow-y:auto;padding:20px 14px}
+nav .brand{display:flex;align-items:center;gap:10px;font:700 20px Grotesk,Inter,sans-serif;margin:0 6px 18px}
+nav .brand i{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+nav .brand i::after{content:"";width:14px;height:14px;border:2.5px solid var(--bg);border-radius:50%}
+nav .tabs a{display:block;padding:9px 12px;border-radius:10px;color:var(--text);text-decoration:none;font-weight:600;margin-bottom:4px}
+nav .tabs a.here{background:var(--panel2);color:var(--accent)}
+nav .toc{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+nav .toc a{display:block;padding:4px 12px;color:var(--mute);text-decoration:none;font-size:14px;border-radius:8px}
+nav .toc a:hover,nav .tabs a:hover{background:var(--panel2);color:var(--text)}
+main{margin-left:270px;padding:40px 48px 120px;max-width:1080px}
+h1{font:700 40px/1.15 Grotesk,Inter,sans-serif;margin:0 0 20px}
+h2{font:700 28px/1.2 Grotesk,Inter,sans-serif;margin:56px 0 14px;padding-top:24px;border-top:1px solid var(--line)}
+a{color:var(--accent)}
+strong{color:#fff;font-weight:700}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);color:var(--mute);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+img.shot{display:block;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:14px 0 4px;cursor:zoom-in}
+.caption{color:var(--mute);font-size:14px;margin:0 0 16px}
+img.tile{width:78px;display:block;margin:0 0 10px}
+ul.tasks{list-style:none;padding-left:4px}
+ul.tasks li::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px;margin-right:10px;vertical-align:-2px}
+li{margin:4px 0}
+.map{margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.map-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.map-buttons button{font:600 14px Inter,sans-serif;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+.map-buttons button.on{color:#06130b;background:var(--accent);border-color:var(--accent)}
+#trackmap{width:100%;height:auto;display:block;font-family:Inter,sans-serif}
+.map figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;cursor:zoom-out;z-index:10;padding:24px}
+#zoom img{max-width:100%;max-height:100%;border-radius:10px}
+@media (max-width:900px){nav{position:static;width:auto;border-right:0}main{margin-left:0;padding:24px 18px}}
+</style></head>
+<body><nav><div class="brand"><i></i>Spotter</div><div class="tabs"><a href="index.html" class="">Feature deep dive</a><a href="setup.html" class="here">Setup guide</a></div><div class="toc"><a href="#1-game-and-telemetry">1. Game and telemetry</a><a href="#2-camera-control">2. Camera control</a><a href="#3-league-branding">3. League branding</a><a href="#4-obs-step-by-step">4. OBS step by step</a><a href="#5-raycerray-link">5. RaycerRay link</a><a href="#6-director-first-rules">6. Director first rules</a><a href="#7-tablet-and-second-pc">7. Tablet and second PC</a><a href="#8-first-race-checklist">8. First race checklist</a><a href="#9-troubleshooting">9. Troubleshooting</a></div></nav>
+<main><h1>Setup guide</h1>
+<p>From a fresh install to a race on stream in nine steps, in this order. Steps 1 and 2 are needed for anything to work; the rest switch on the parts you use. Allow about 30 minutes the first time, most of it in OBS.</p>
+<h2 id="1-game-and-telemetry">1. Game and telemetry</h2>
+<p>Spotter reads the game's own UDP telemetry, so the game has to be told to send it.</p>
+<p><strong>In F1 25</strong> (Game Options → Settings → Telemetry Settings):</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Set to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UDP Telemetry</td>
+<td>On</td>
+</tr>
+<tr>
+<td>UDP Broadcast Mode</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>UDP IP Address</td>
+<td><code>127.0.0.1</code> if Spotter runs on the same PC, else the Spotter PC's address</td>
+</tr>
+<tr>
+<td>UDP Port</td>
+<td><code>20778</code> (or whatever Spotter's Telemetry port is)</td>
+</tr>
+<tr>
+<td>UDP Send Rate</td>
+<td>20 Hz or higher</td>
+</tr>
+<tr>
+<td>UDP Format</td>
+<td>2025</td>
+</tr>
+<tr>
+<td>Your Telemetry</td>
+<td>Public</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In Spotter</strong> (Settings → Game): pick <strong>F1 25</strong> or <strong>F1 24</strong>. The box tells you if the game sending is the other one, or if no data is coming in.</p>
+<p><strong>Running SimHub as well?</strong> SimHub usually listens on 20777. Two ways to share:</p>
+<ul>
+<li><strong>Side by side (simplest):</strong> keep SimHub on 20777 and turn on SimHub's UDP forwarding to <code>127.0.0.1:20778</code>. The game sends to SimHub, SimHub passes it on to Spotter.</li>
+<li><strong>No SimHub:</strong> point the game straight at Spotter's port, 20778.</li>
+</ul>
+<p><strong>Ports</strong> live in Settings → Connection: Telemetry port (UDP, default 20778), "Telemetry from another PC" to listen on the network (Windows may ask to allow it through the firewall), and the Tablet page port (TCP, default 8080). Press <strong>Save and restart Spotter</strong> after changing them.</p>
+<p><strong>Check:</strong> spectate a session. Cars appear on the Stories and Session pages within a second, and the track map starts drawing itself once the cars have covered most of a lap.</p>
+<h2 id="2-camera-control">2. Camera control</h2>
+<p>The director moves the game's spectator camera by pressing the same keys you would. It never touches game memory.</p>
+<ol>
+<li><strong>Run F1 25 in Windowed (Fullscreen)</strong> (borderless). Spotter reads the game window to know which view is up, and only presses keys while the game is the window in front.</li>
+<li><strong>Director page → Camera control:</strong> set it to <strong>On</strong>. <strong>Practice</strong> runs everything but never presses a key: good for a first look.</li>
+<li><strong>Director page → key boxes:</strong> click each box, then press the key you use in the game:<ul>
+<li><strong>Next car key</strong> and <strong>Previous car key</strong>: the spectator keys that cycle cars.</li>
+<li><strong>TV pod / broadcast key</strong>: the game's key that switches between the two views. Spotter only presses it when the wrong view is up.</li>
+</ul>
+</li>
+<li><strong>Teach it the views</strong> (RaycerRay page → Camera view box):<ul>
+<li>Put the game on the broadcast camera and press <strong>Learn broadcast</strong>.</li>
+<li>Spectate a car in the TV pod and press <strong>Learn TV pod (spectate a car)</strong>. Repeat for each team: the halo looks different per team, and the box lists the teams learned so far.</li>
+<li><strong>Show what it sees</strong> displays the live read, to check it.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> on the Stories page press <strong>Go</strong> on any card. The camera should jump straight to that car.</li>
+</ol>
+<p><img class="shot" src="images/131.png" alt="Director page: Camera control set to On, the Next car, Previous car and TV pod / broadcast keys bound, and the TV pod rules for close fights and fast attacks" loading="lazy"></p>
+<p class="caption">Director page: Camera control set to On, the Next car, Previous car and TV pod / broadcast keys bound, and the TV pod rules for close fights and fast attacks</p>
+
+<p><img class="shot" src="images/132.png" alt="The rest of the timing: warning beep, switching speed, minimum shot length, back to the leader when quiet, manual override, and how far down the order auto mode goes" loading="lazy"></p>
+<p class="caption">The rest of the timing: warning beep, switching speed, minimum shot length, back to the leader when quiet, manual override, and how far down the order auto mode goes</p>
+
+<p><strong>Timing settings</strong> on the Director page (defaults are fine to start): switching speed between key presses (default 50 ms), minimum shot length, back to the leader when quiet (default 45 s, 0 = off), TV pod in close fights with its gaps, the shortest stay in the pod and on broadcast, and how long auto mode backs off after you press Go yourself.</p>
+<p><strong>OBS cover while cycling (optional):</strong> with the OBS link on (step 4), the Director page can play an <strong>OBS stinger</strong> transition or show an <strong>OBS cover scene</strong> while the camera cycles between cars, so viewers never see it hop through the field.</p>
+<h2 id="3-league-branding">3. League branding</h2>
+<p>Set it once in <strong>Settings → Look</strong>; it flows into the app, the web pages, the OBS graphics and the league graphics.</p>
+<ul>
+<li><strong>League logo:</strong> Choose image (PNG or JPEG). Shown on the app's rail, the web pages and the graphics.</li>
+<li><strong>League name:</strong> printed on the graphics beside or instead of the logo.</li>
+<li><strong>Team colour:</strong> the accent colour used across every theme and on the tall pop-ups.</li>
+<li><strong>League colours:</strong> background and text colours for the graphics.</li>
+<li><strong>Driver names:</strong> the game sends one name per driver (the gamertag online, the driver in AI races); choose how they are shown.</li>
+<li><strong>Livery page:</strong> team paint and sponsor logos for the 3D car and the map's cars. Put logo files in the <code>liveries</code> folder (Settings → Open settings folder) and pick them per spot.</li>
+</ul>
+<p><strong>Profiles</strong> (Settings → Profiles) keep separate setups, such as one per league, each with its own look, race and director settings. Click one to switch live.</p>
+<h2 id="4-obs-step-by-step">4. OBS step by step</h2>
+<p>Spotter feeds OBS with browser sources (web pages) and window captures (Spotter's own windows). Use <code>http://localhost:8080</code> when OBS runs on the Spotter PC; otherwise use the Spotter PC's address.</p>
+<p><strong>Browser sources</strong> (Sources → + → Browser):</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>URL</th>
+<th>Width × height</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tall pop-ups</td>
+<td><code>/graphics/tall</code></td>
+<td>400 × 800</td>
+<td>Add <code>?accent=%23rrggbb</code> for your colour; <code>?demo</code> cycles made-up cars so you can place it</td>
+</tr>
+<tr>
+<td>Halo dial</td>
+<td><code>/graphics/halo</code></td>
+<td>as placed</td>
+<td><code>?demo</code> to place it</td>
+</tr>
+<tr>
+<td>Broadcast map</td>
+<td><code>/broadcast</code></td>
+<td>any (1920 × 1080 full screen)</td>
+<td>2D or 3D map</td>
+</tr>
+<tr>
+<td>Telemetry</td>
+<td><code>/telemetry</code></td>
+<td>any</td>
+<td>for analysis segments</td>
+</tr>
+<tr>
+<td>Map builder</td>
+<td><code>/builder</code></td>
+<td>any</td>
+<td>pre-show on a new track</td>
+</tr>
+</tbody>
+</table>
+<p>For each: leave <strong>Shutdown source when not visible</strong> and <strong>Refresh browser when scene becomes active</strong> off. The pages reload themselves after a Spotter update. The Graphics page has a <strong>copy</strong> button next to each link.</p>
+<p><img class="shot" src="images/130.png" alt="Graphics page: the halo and tall pop-up links with Copy link and Open editor or Open demo, what the halo&#x27;s lower half shows, and buttons to show any pop-up now" loading="lazy"></p>
+<p class="caption">Graphics page: the halo and tall pop-up links with Copy link and Open editor or Open demo, what the halo&#x27;s lower half shows, and buttons to show any pop-up now</p>
+
+<p><strong>Window captures</strong> (Sources → + → Window Capture):</p>
+<ol>
+<li>Open the window from the app: <strong>pop-out map</strong> (Track map page), <strong>live window</strong> 16:9 (Track map page, OBS window tab), <strong>start lights</strong> (Session page → Open start lights window), or the <strong>3D OBS window</strong> (Replay page → OBS window → Open).</li>
+<li>In OBS pick that window and set <strong>Capture Method: Windows 10 (1903 and up)</strong>. The other methods can show black when the window is covered.</li>
+<li>Size it in OBS; the window can sit behind others or be minimised and keeps drawing.</li>
+</ol>
+<p><img class="shot" src="images/129.png" alt="RaycerRay page → Replay and pop-out maps: which layers the replay screen and the pop-out map show, and the pop-out telemetry panel for the car on camera (where it sits, what it shows, how solid, an optional league picture behind it)" loading="lazy"></p>
+<p class="caption">RaycerRay page → Replay and pop-out maps: which layers the replay screen and the pop-out map show, and the pop-out telemetry panel for the car on camera (where it sits, what it shows, how solid, an optional league picture behind it)</p>
+
+<p><strong>OBS link (optional):</strong> lets Spotter set the stream start for the stewards' replay times and cover camera cycling with a scene or stinger.</p>
+<ol>
+<li>In OBS: Tools → WebSocket Server Settings → Enable, note the port (4455) and password.</li>
+<li>In Spotter: Settings → Open settings folder → <code>config.toml</code>, section <code>[obs]</code>: set <code>enabled = true</code>, <code>host</code>, <code>port</code> and <code>password</code>, then restart Spotter.</li>
+</ol>
+<p>With the link on, the <strong>Director page</strong> sets the OBS scenes: a stinger and a cover scene while cars cycle, the program scene to cut back to, and a replay scene and live scene with <strong>Switch OBS scene for replays</strong>. <strong>Record every session</strong>, <strong>Compress recordings</strong> and <strong>Damage in recordings</strong> sit there too.</p>
+<p><img class="shot" src="images/133.png" alt="Director page: OBS stinger, cover, program, replay and live scenes, and the recording switches" loading="lazy"></p>
+<p class="caption">Director page: OBS stinger, cover, program, replay and live scenes, and the recording switches</p>
+
+<h2 id="5-raycerray-link">5. RaycerRay link</h2>
+<p>Only for leagues using RaycerRay overlays in SimHub. Spotter presses the RaycerRay remote buttons for you, like you would.</p>
+<ol>
+<li><strong>Paid tier:</strong> the link only runs with a paid RaycerRay tier (Basic, Medium or Full) active in this PC's SimHub. Spotter reads only the tier and its status from SimHub's settings, never your account details. A SimHub on another PC can't be checked, so overlays stay off there.</li>
+<li><strong>RaycerRay page → RaycerRay in SimHub:</strong> switch on <strong>Show and hide overlays with the race</strong>, and set <strong>SimHub address</strong> (host:port of SimHub's web page, usually <code>127.0.0.1:8888</code>).</li>
+<li><strong>Hide everything when SimHub starts:</strong> RaycerRay shows every overlay when it starts; with this on, Spotter hides them all once it connects.</li>
+<li><strong>HALO in the TV pod view:</strong> pick which RaycerRay halo shows while the TV pod is on screen. It follows the TV pod by itself.</li>
+<li><strong>Your camera key:</strong> click the box and press the key you use in the game to change camera. Pressed while in the TV pod, the halo goes at once.</li>
+<li><strong>Arrange the page</strong> with Edit layout: name sections, group buttons, drag them, colour them, and add tap buttons that run a director rule.</li>
+</ol>
+<p><img class="shot" src="images/127.png" alt="Connected: SimHub answers and Spotter sees every RaycerRay overlay and how many are showing" loading="lazy"></p>
+<p class="caption">Connected: SimHub answers and Spotter sees every RaycerRay overlay and how many are showing</p>
+
+<p><img class="shot" src="images/128.png" alt="When to show what: hide everything when SimHub starts, your camera key, and which HALO shows in the TV pod view" loading="lazy"></p>
+<p class="caption">When to show what: hide everything when SimHub starts, your camera key, and which HALO shows in the TV pod view</p>
+
+<p>Spotter also installs its own <strong>Spotter - Remote</strong> dashboard into a local SimHub, with the extra Car Information page buttons RaycerRay's remotes don't show.</p>
+<h2 id="6-director-first-rules">6. Director first rules</h2>
+<p>Out of the box the director already works: the built-in <strong>ground rules</strong> cover the main stories. Start with them, watch a race, then add your own rules only where you want something different.</p>
+<p><strong>Ground rules as shipped</strong> (Director page → Ground rules; each can be switched off):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>On</th>
+<th>Priority</th>
+<th>Camera work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Impact (crash)</td>
+<td>Yes</td>
+<td>5, interrupts</td>
+<td>Broadcast 2 s, TV pod 3 s, back to broadcast when nothing else is on; else TV pod 1.5 s</td>
+</tr>
+<tr>
+<td>Car stopped</td>
+<td>Yes</td>
+<td>5, interrupts</td>
+<td>Cut to it</td>
+</tr>
+<tr>
+<td>Retirement</td>
+<td>Yes</td>
+<td>4</td>
+<td>Cut to it</td>
+</tr>
+<tr>
+<td>Damage</td>
+<td>Yes</td>
+<td>4</td>
+<td>TV pod 1.5 s, then broadcast</td>
+</tr>
+<tr>
+<td>Contact (not light touches)</td>
+<td>Yes</td>
+<td>4</td>
+<td>TV pod 2 s, then broadcast</td>
+</tr>
+<tr>
+<td>Danger warning, battle, attack, overtake</td>
+<td>Yes</td>
+<td>3</td>
+<td>Cut to it</td>
+</tr>
+<tr>
+<td>Flags, yellows, penalties</td>
+<td>Off</td>
+<td>2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Pit stops, fastest laps</td>
+<td>Off</td>
+<td>1</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><img class="shot" src="images/136.png" alt="Ground rules on the Director page, each written as a sentence, with On/Off and Edit a copy to make it your own" loading="lazy"></p>
+<p class="caption">Ground rules on the Director page, each written as a sentence, with On/Off and Edit a copy to make it your own</p>
+
+<p><img class="shot" src="images/137.png" alt="The rest of the ground rules, off by default: race control flags, yellows, penalties, pit stops, fastest laps, weather, wheelspin" loading="lazy"></p>
+<p class="caption">The rest of the ground rules, off by default: race control flags, yellows, penalties, pit stops, fastest laps, weather, wheelspin</p>
+
+<p>A story replaces the shot on screen only if its priority is higher, or if it interrupts. <strong>Auto mode takes</strong> sets how far down the list auto mode goes.</p>
+<p><strong>A worked automation</strong> (Director page → Automations → Add): <em>show the race leader's pit stop from the TV pod.</em></p>
+<ol>
+<li><strong>IF</strong> session type is Race, AND the car is in the top 1 (the leader).</li>
+<li><strong>AND</strong> the event is "car on camera heading into the pits" (or "pit stop").</li>
+<li><strong>THEN</strong> switch camera <strong>immediately</strong>, view steps: TV pod 6 s, then broadcast.</li>
+<li><strong>AFTER</strong> the shot: back to the race leader.</li>
+<li>Priority 4, sessions: Race only. Rules are checked top to bottom; the first that fits wins.</li>
+</ol>
+<p><img class="shot" src="images/135.png" alt="Automations: your own rules as sentences, checked top to bottom, with up/down, Edit and Delete" loading="lazy"></p>
+<p class="caption">Automations: your own rules as sentences, checked top to bottom, with up/down, Edit and Delete</p>
+
+<p><strong>A worked pop-up rule</strong> (Director page → Pop-up rules): <em>show the Pit window pop-up when the leader pits.</em></p>
+<ol>
+<li>Event: pit stop; condition: car in the top 1; sessions: Race.</li>
+<li>Pop-up: <strong>Pit window</strong>; once per car.</li>
+<li>Hide: after 12 s, or on the camera changing.</li>
+<li>Leave the global limits (one at a time, minimum gap, maximum per lap) as they are.</li>
+</ol>
+<p><img class="shot" src="images/138.png" alt="Pop-up rules: the global limits (pop-ups on, at least 30 s between, at most any per lap, hold during replays, pauses, the start and the flag) and the starting rules" loading="lazy"></p>
+<p class="caption">Pop-up rules: the global limits (pop-ups on, at least 30 s between, at most any per lap, hold during replays, pauses, the start and the flag) and the starting rules</p>
+
+<p><img class="shot" src="images/139.png" alt="More starting pop-up rules: As it stands near the end, Lap times, Tyre strategy and Lap chart at points in the race, Speed trap, Race pulse; two more ready but off" loading="lazy"></p>
+<p class="caption">More starting pop-up rules: As it stands near the end, Lap times, Tyre strategy and Lap chart at points in the race, Speed trap, Race pulse; two more ready but off</p>
+
+<p>Pop-up rules run with auto mode on or off and never move the camera. Test both on a replay before race night: the director and pop-ups run on recordings too.</p>
+<p><strong>Overlay defaults</strong> (Director page): what each RaycerRay overlay goes back to when a tap-to-run rule stops; Leave means untouched.</p>
+<p><img class="shot" src="images/134.png" alt="Overlay defaults for Car information, Driver information, Leaderboard and the changeable Driver information" loading="lazy"></p>
+<p class="caption">Overlay defaults for Car information, Driver information, Leaderboard and the changeable Driver information</p>
+
+<h2 id="7-tablet-and-second-pc">7. Tablet and second PC</h2>
+<ul>
+<li><strong>Tablet or phone:</strong> press <strong>Share</strong> in the app. It shows two QR codes: <strong>Director</strong> (full control, for your tablet) and <strong>Viewers</strong> (read-only <code>/watch</code>, for commentators and guests). Scan, or copy the link. The device must be on the same network; Windows may ask to allow Spotter through the firewall the first time.</li>
+<li><strong>Game on another PC:</strong> on the Spotter PC switch on Settings → Connection → <strong>Telemetry from another PC</strong>, then point the game's UDP IP Address at the Spotter PC. Save and restart.</li>
+<li><strong>OBS on another PC:</strong> use the Spotter PC's address instead of <code>localhost</code> in every browser-source URL. Window captures need OBS on the Spotter PC, or an NDI/second-capture setup of your own.</li>
+</ul>
+<h2 id="8-first-race-checklist">8. First race checklist</h2>
+<p>Run through this with the lobby open, before lights out.</p>
+<ul class="tasks">
+<li>Cars are moving on the Stories page and the top bar shows the session and lap.</li>
+<li>Settings → Game matches the game you run (F1 25 or F1 24).</li>
+<li>The track map is drawn (a new track needs most of a lap of cars first; practice or the formation lap is enough).</li>
+<li>Camera control is <strong>On</strong>, not Practice, and F1 25 is in Windowed (Fullscreen).</li>
+<li>Press <strong>Go</strong> on one card: the camera jumps to that car.</li>
+<li>The Camera view box reads the right view (TV pod or broadcast) for the car on screen.</li>
+<li>Auto mode is on (Director page) if you want the director to drive.</li>
+<li>Recording is on: Director page → Record every session, or press Record on the Replay page.</li>
+<li>OBS: the tall pop-ups and halo show in their demo mode, then go live when the session runs; the pop-out map or live window is captured, not black.</li>
+<li>RaycerRay (if used): the RaycerRay page shows SimHub connected and the overlays react.</li>
+<li>Settings → Look shows your league's logo and colours.</li>
+</ul>
+<p>After the race: automatic graphics save to <code>Documents\Spotter\graphics\auto\</code>, the recording is in <code>Documents\Spotter\recordings</code>, and the Stewards page's report can be copied as text, Markdown or CSV.</p>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No cars, "No game data coming in"</td>
+<td>Game sends to the wrong address or port, or telemetry is off</td>
+<td>Check step 1: UDP on, IP <code>127.0.0.1</code> (or the Spotter PC), port matches Settings → Connection; with SimHub, check its forwarding</td>
+</tr>
+<tr>
+<td>Settings says the game is F1 24 (or 25)</td>
+<td>The game picked in Settings doesn't match</td>
+<td>Switch Settings → Game to the one it names</td>
+</tr>
+<tr>
+<td>Data from another PC doesn't arrive</td>
+<td>Spotter only listens on this PC, or the firewall blocks it</td>
+<td>Turn on Telemetry from another PC, save and restart, allow Spotter in Windows Firewall</td>
+</tr>
+<tr>
+<td>Go does nothing</td>
+<td>Camera control off or on Practice, key boxes empty, or the game isn't the window in front</td>
+<td>Step 2: Camera control On, set the Next/Previous car keys, click into the game</td>
+</tr>
+<tr>
+<td>The camera lands on the wrong car</td>
+<td>It hasn't learned how the game cycles yet</td>
+<td>Let it run a lap of cuts: it learns the order and stops overshooting</td>
+</tr>
+<tr>
+<td>Wrong view detected (pod vs broadcast)</td>
+<td>Team not learned, or the game is in exclusive fullscreen</td>
+<td>Learn that team's TV pod; use Windowed (Fullscreen); press <strong>Learn TV pod again</strong> if the Camera view box asks</td>
+</tr>
+<tr>
+<td>OBS window capture is black</td>
+<td>Wrong capture method</td>
+<td>Capture Method: Windows 10 (1903 and up)</td>
+</tr>
+<tr>
+<td>Browser source is blank</td>
+<td>Wrong address, or Spotter not running</td>
+<td>Open the URL in a normal browser on the OBS PC first; use the Spotter PC's address if OBS is elsewhere</td>
+</tr>
+<tr>
+<td>Pop-ups never appear</td>
+<td>Pop-up rules off, or limits too tight</td>
+<td>Graphics page → Automatic on; try a pop-up by hand from the Graphics page</td>
+</tr>
+<tr>
+<td>RaycerRay overlays don't react</td>
+<td>No paid tier, wrong SimHub address, or SimHub on another PC</td>
+<td>Step 5; the RaycerRay page shows the connection state</td>
+</tr>
+<tr>
+<td>The map looks wrong somewhere</td>
+<td>Too few laps learned there, or a car's crash path</td>
+<td>It improves each session; the Map builder page shows how sure it is; set the safety car spot with a right-click</td>
+</tr>
+<tr>
+<td>Pages hidden in the rail</td>
+<td>The licence key doesn't include that package</td>
+<td>Settings → Spotter Pro shows what the key unlocks</td>
+</tr>
+</tbody>
+</table>
+<p>What a failed SimHub link looks like on the RaycerRay page (here SimHub wasn't running): the red line names the address it tried and the error.</p>
+<p><img class="shot" src="images/126.png" alt="SimHub didn&#x27;t answer: connection refused at 127.0.0.1:8888" loading="lazy"></p>
+<p class="caption">SimHub didn&#x27;t answer: connection refused at 127.0.0.1:8888</p></main><div id="zoom"><img alt=""></div><script>
+const z=document.getElementById('zoom');document.querySelectorAll('img.shot').forEach(i=>i.onclick=()=>{z.firstChild.src=i.src;z.style.display='grid'});z.onclick=()=>z.style.display='none';
+</script></body></html>

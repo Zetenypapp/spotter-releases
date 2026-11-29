@@ -4,6 +4,8 @@
 
 **[⬇ Download the latest version](https://github.com/Zetenypapp/spotter-releases/releases/latest)** — grab `Spotter_x.y.z_x64-setup.exe` from the release and run it. Windows only, no admin rights needed.
 
+**[📖 Read the docs](https://zetenypapp.github.io/spotter-releases/)**: every page explained with screenshots, the setup guide, prices and how to get a key.
+
 ---
 
 ## What it looks like
