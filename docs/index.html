@@ -29,6 +29,9 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);verti
 th{background:var(--panel2);color:var(--mute);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
 img.shot{display:block;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:14px 0 4px;cursor:zoom-in}
 .caption{color:var(--mute);font-size:14px;margin:0 0 16px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,150px),1fr));gap:16px 14px;margin:8px 0 22px}
+.gal figure{margin:0}.gal img.shot{width:100%;display:block;margin:0;cursor:zoom-in}
+.gal figcaption{color:var(--mute);font-size:13px;font-weight:600;padding-top:5px}
 img.tile{width:78px;display:block;margin:0 0 10px}
 ul.tasks{list-style:none;padding-left:4px}
 ul.tasks li::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px;margin-right:10px;vertical-align:-2px}
@@ -48,7 +51,7 @@ li{margin:4px 0}
 <p><strong>Spotter lets one person run a TV-style F1 25 league broadcast.</strong> It watches all 20+ cars, calls the stories, moves the game's camera and puts the graphics on stream by itself.</p>
 <ul>
 <li><strong>An automatic camera director</strong> that cuts to fights, crashes and overtakes with broadcast timing.</li>
-<li><strong>Stream graphics that run themselves:</strong> live map, 3D replays, 14 data pop-ups and 31 league social graphics, all branded for your league.</li>
+<li><strong>Stream graphics that run themselves:</strong> live map, 3D replays, 17 data pop-ups and 31 league social graphics, all branded for your league.</li>
 <li><strong>No setup per track:</strong> circuit maps learn themselves from the cars.</li>
 <li><strong>Anti-cheat safe:</strong> it uses only the game's official telemetry, never game memory.</li>
 </ul>
@@ -96,7 +99,7 @@ li{margin:4px 0}
 <tr>
 <td>Data graphics</td>
 <td>Build OBS scenes and type the numbers</td>
-<td>14 pop-ups filled from live data, shown and hidden by rules</td>
+<td>17 pop-ups filled from live data, shown and hidden by rules</td>
 </tr>
 <tr>
 <td>Socials after the race</td>
@@ -400,7 +403,9 @@ li{margin:4px 0}
 </tbody>
 </table>
 <p>All are 1080×1350 unless noted.</p>
-<p><strong>Halo.</strong> A see-through dial for the car on camera, as an OBS Browser Source. A sector timing arc runs over it (lap time, each sector purple, green or yellow), and you choose what the lower half shows.</p>
+<p><strong>Halo.</strong> A see-through dial for the car on camera, as an OBS Browser Source. A sector timing arc runs over it (lap time, each sector purple, green or yellow), and you choose what the lower half shows: one big reading each, so it stays readable at halo size. Temps shows the hotter front and rear tyre, Wear the most worn tyre, Engine the most worn power unit part.</p>
+<div class="gal" style="--w:130px"><figure><img class="shot" src="images/halo_mph.png" alt="Speed" loading="lazy"><figcaption>Speed</figcaption></figure><figure><img class="shot" src="images/halo_fuel.png" alt="Fuel" loading="lazy"><figcaption>Fuel</figcaption></figure><figure><img class="shot" src="images/halo_tyres.png" alt="Tyres" loading="lazy"><figcaption>Tyres</figcaption></figure><figure><img class="shot" src="images/halo_gap.png" alt="Gaps" loading="lazy"><figcaption>Gaps</figcaption></figure><figure><img class="shot" src="images/halo_battery.png" alt="Battery" loading="lazy"><figcaption>Battery</figcaption></figure><figure><img class="shot" src="images/halo_lap.png" alt="Lap" loading="lazy"><figcaption>Lap</figcaption></figure><figure><img class="shot" src="images/halo_gained.png" alt="Gained/lost" loading="lazy"><figcaption>Gained/lost</figcaption></figure><figure><img class="shot" src="images/halo_temps.png" alt="Temps" loading="lazy"><figcaption>Temps</figcaption></figure><figure><img class="shot" src="images/halo_wear.png" alt="Wear" loading="lazy"><figcaption>Wear</figcaption></figure><figure><img class="shot" src="images/halo_engine.png" alt="Engine" loading="lazy"><figcaption>Engine</figcaption></figure></div>
+
 <p><strong>Tall pop-ups.</strong> 400×800 graphics that slide in over the stream and go away on their own, as an OBS Browser Source; a demo mode with made-up cars helps you place it.</p>
 <table>
 <thead>
@@ -412,19 +417,19 @@ li{margin:4px 0}
 <tbody>
 <tr>
 <td>Battle</td>
-<td>Interval, 3-lap trend, pedals, tyres, Overtake Mode</td>
+<td>Interval and its 3-lap trend, pedals, tyres, Overtake Mode</td>
 </tr>
 <tr>
 <td>Sector duel</td>
-<td>Last lap's sectors with a live mini map</td>
+<td>Last lap's sectors on a live map, the gap in each sector, best lap, top speed, tyres, battery</td>
 </tr>
 <tr>
 <td>Tyre strategy</td>
-<td>Stints for the field</td>
+<td>Every car's stints as bars over the race so far, and the tyres on track now</td>
 </tr>
 <tr>
 <td>Race pulse</td>
-<td>Fastest lap, climbers, top speed, the front five</td>
+<td>The race strip with SC spells and pit windows, fastest lap, climbers, the front five with tyres and trend</td>
 </tr>
 <tr>
 <td>Lap times</td>
@@ -464,10 +469,24 @@ li{margin:4px 0}
 </tr>
 <tr>
 <td>What happened</td>
-<td>Retirement, pass, fastest lap or pit stop, with details</td>
+<td>Retirement, pass, fastest lap or pit stop, with where it happened</td>
+</tr>
+<tr>
+<td>Pit stops</td>
+<td>The quickest stops by stationary time, tyres off and on, places made or lost</td>
+</tr>
+<tr>
+<td>Safety car recap</td>
+<td>The last SC, VSC or red flag on the race strip, how it closed the field up, who pitted, places made and lost</td>
+</tr>
+<tr>
+<td>Battery battle</td>
+<td>Two fighting cars' battery, the last 90 seconds of it, and Overtake uses</td>
 </tr>
 </tbody>
 </table>
+<div class="gal" style="--w:150px"><figure><img class="shot" src="images/pop_battle.png" alt="Battle" loading="lazy"><figcaption>Battle</figcaption></figure><figure><img class="shot" src="images/pop_duel.png" alt="Sector duel" loading="lazy"><figcaption>Sector duel</figcaption></figure><figure><img class="shot" src="images/pop_tyres.png" alt="Tyre strategy" loading="lazy"><figcaption>Tyre strategy</figcaption></figure><figure><img class="shot" src="images/pop_pulse.png" alt="Race pulse" loading="lazy"><figcaption>Race pulse</figcaption></figure><figure><img class="shot" src="images/pop_times.png" alt="Lap times" loading="lazy"><figcaption>Lap times</figcaption></figure><figure><img class="shot" src="images/pop_chart.png" alt="Lap chart" loading="lazy"><figcaption>Lap chart</figcaption></figure><figure><img class="shot" src="images/pop_trap.png" alt="Speed trap" loading="lazy"><figcaption>Speed trap</figcaption></figure><figure><img class="shot" src="images/pop_lapone.png" alt="Lap 1 recap" loading="lazy"><figcaption>Lap 1 recap</figcaption></figure><figure><img class="shot" src="images/pop_pit.png" alt="Pit window" loading="lazy"><figcaption>Pit window</figcaption></figure><figure><img class="shot" src="images/pop_stint.png" alt="Stint compare" loading="lazy"><figcaption>Stint compare</figcaption></figure><figure><img class="shot" src="images/pop_points.png" alt="As it stands" loading="lazy"><figcaption>As it stands</figcaption></figure><figure><img class="shot" src="images/pop_penalty.png" alt="Penalty watch" loading="lazy"><figcaption>Penalty watch</figcaption></figure><figure><img class="shot" src="images/pop_mates.png" alt="Teammates" loading="lazy"><figcaption>Teammates</figcaption></figure><figure><img class="shot" src="images/pop_story.png" alt="What happened" loading="lazy"><figcaption>What happened</figcaption></figure><figure><img class="shot" src="images/pop_stops.png" alt="Pit stops" loading="lazy"><figcaption>Pit stops</figcaption></figure><figure><img class="shot" src="images/pop_safety.png" alt="Safety car recap" loading="lazy"><figcaption>Safety car recap</figcaption></figure><figure><img class="shot" src="images/pop_ers.png" alt="Battery battle" loading="lazy"><figcaption>Battery battle</figcaption></figure></div>
+
 <p>Show any pop-up by hand here, or let the Pop-up rules on the Director page run them. Either way they never move the camera.</p>
 <h2 id="livery">Livery</h2>
 <p><img class="tile" src="tiles/livery.png" alt=""></p>
@@ -647,7 +666,7 @@ li{margin:4px 0}
 <tbody>
 <tr>
 <td><code>/graphics/tall</code></td>
-<td>The 14 tall pop-ups</td>
+<td>The 17 tall pop-ups</td>
 <td>400×800; <code>?accent=#rrggbb</code> for your colour, <code>?demo</code> to place it with made-up cars</td>
 <td>Graphics</td>
 </tr>
