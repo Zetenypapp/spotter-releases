@@ -1,5 +1,5 @@
 {
-  "version": "1.3.3",
+  "version": "1.3.4",
   "url": "https://github.com/Zetenypapp/spotter-releases/releases/latest",
-  "notes": "Fixes Spotter not starting when another program uses the telemetry port; halo and Graphics page improvements."
+  "notes": "Three new OBS pop-ups (Pit stops, Safety car recap, Battery battle) and every pop-up redesigned."
 }
