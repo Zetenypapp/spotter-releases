@@ -155,6 +155,12 @@ li{margin:4px 0}
 <td>Add <code>?accent=%23rrggbb</code> for your colour; <code>?demo</code> cycles made-up cars so you can place it</td>
 </tr>
 <tr>
+<td>Mini pop-ups</td>
+<td><code>/graphics/mini</code></td>
+<td>200 × 400</td>
+<td>The same pop-ups with fewer details, with their own buttons; same options</td>
+</tr>
+<tr>
 <td>Halo dial</td>
 <td><code>/graphics/halo</code></td>
 <td>1200 × 570, then scaled</td>
@@ -180,7 +186,7 @@ li{margin:4px 0}
 </tr>
 </tbody>
 </table>
-<p><strong>Adding the halo or the tall pop-ups, step by step:</strong></p>
+<p><strong>Adding the halo or the tall or mini pop-ups, step by step:</strong></p>
 <ol>
 <li>In OBS: Sources → <strong>+</strong> → <strong>Browser</strong>, then <strong>Add a new Browser</strong> and give it a name (e.g. "Spotter tall pop-ups").</li>
 </ol>
@@ -190,6 +196,7 @@ li{margin:4px 0}
 <ol start="2">
 <li>Leave <strong>Local file</strong> off. Paste the link from the Graphics page into <strong>URL</strong> and set the size:<ul>
 <li>Tall pop-ups: <code>http://127.0.0.1:8080/graphics/tall</code>, <strong>Width 400</strong>, <strong>Height 800</strong>.</li>
+<li>Mini pop-ups: <code>http://127.0.0.1:8080/graphics/mini</code>, <strong>Width 200</strong>, <strong>Height 400</strong>.</li>
 <li>Halo: <code>http://127.0.0.1:8080/graphics/halo</code>, <strong>Width 1200</strong>, <strong>Height 570</strong>, then scale it in OBS to sit over the halo.</li>
 </ul>
 </li>
