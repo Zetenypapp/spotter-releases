@@ -91,11 +91,19 @@ li{margin:4px 0}
 </tbody>
 </table>
 <p><strong>In Spotter</strong> (Settings → Game): pick <strong>F1 25</strong> or <strong>F1 24</strong>. The box tells you if the game sending is the other one, or if no data is coming in.</p>
-<p><strong>Running SimHub as well?</strong> SimHub usually listens on 20777. Two ways to share:</p>
+<p><strong>Running SimHub as well?</strong> SimHub usually listens on 20777. Three ways to share:</p>
 <ul>
 <li><strong>Side by side (simplest):</strong> keep SimHub on 20777 and turn on SimHub's UDP forwarding to <code>127.0.0.1:20778</code>. The game sends to SimHub, SimHub passes it on to Spotter.</li>
 <li><strong>No SimHub:</strong> point the game straight at Spotter's port, 20778.</li>
+<li><strong>Spotter first (coming after 1.3.4):</strong> point the game at Spotter's port, 20778, and let Spotter forward to SimHub on <code>127.0.0.1:20777</code>. Turn off SimHub's forwarding to Spotter first, or the data goes round in circles.</li>
 </ul>
+<p><strong>Forwarding telemetry to other programs (coming after 1.3.4):</strong> Spotter can pass a copy of everything the game sends to other programs, on this PC or another.</p>
+<ol>
+<li>Open Settings → Connection → <strong>Forward telemetry to</strong> and press <strong>Add</strong>.</li>
+<li>Type the program's IP address (<code>127.0.0.1</code> if it runs on the same PC) and the UDP port it listens on. Add a row for each program; each has its own on/off switch.</li>
+<li>Press <strong>Save and restart Spotter</strong>.</li>
+</ol>
+<p><strong>Important: Spotter only forwards while it is open.</strong> If Spotter is closed, restarting or playing a recording, the programs behind it get no telemetry from it. If SimHub (and RaycerRay) must keep working without Spotter, use the side by side setup above.</p>
 <p><strong>Ports</strong> live in Settings → Connection: Telemetry port (UDP, default 20778), "Telemetry from another PC" to listen on the network (Windows may ask to allow it through the firewall), and the Tablet page port (TCP, default 8080). Press <strong>Save and restart Spotter</strong> after changing them.</p>
 <p><strong>Check:</strong> spectate a session. Cars appear on the Stories and Session pages within a second, and the track map starts drawing itself once the cars have covered most of a lap.</p>
 <h2 id="2-camera-control">2. Camera control</h2>
@@ -385,6 +393,11 @@ li{margin:4px 0}
 <td>No cars, "No game data coming in"</td>
 <td>Game sends to the wrong address or port, or telemetry is off</td>
 <td>Check step 1: UDP on, IP <code>127.0.0.1</code> (or the Spotter PC), port matches Settings → Connection; with SimHub, check its forwarding</td>
+</tr>
+<tr>
+<td>A program Spotter forwards to gets no data (coming after 1.3.4)</td>
+<td>Spotter is closed or playing a recording, or the row is off or has the wrong port</td>
+<td>Open Spotter live, then check Settings → Connection → Forward telemetry to. Spotter must be open for telemetry to be forwarded</td>
 </tr>
 <tr>
 <td>Settings says the game is F1 24 (or 25)</td>
