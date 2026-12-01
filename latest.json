@@ -1,5 +1,5 @@
 {
-  "version": "1.3.4",
+  "version": "1.3.5",
   "url": "https://github.com/Zetenypapp/spotter-releases/releases/latest",
-  "notes": "Three new OBS pop-ups (Pit stops, Safety car recap, Battery battle) and every pop-up redesigned."
+  "notes": "Telemetry forwarding, mini pop-ups, halo by hand, and a sunnier 3D that's lighter on the graphics card."
 }
