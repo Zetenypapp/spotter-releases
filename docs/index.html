@@ -46,7 +46,7 @@ li{margin:4px 0}
 #zoom img{max-width:100%;max-height:100%;border-radius:10px}
 @media (max-width:900px){nav{position:static;width:auto;border-right:0}main{margin-left:0;padding:24px 18px}}
 </style></head>
-<body><nav><div class="brand"><i></i>Spotter</div><div class="tabs"><a href="index.html" class="here">Feature deep dive</a><a href="setup.html" class="">Setup guide</a></div><div class="toc"><a href="#what-spotter-is">What Spotter is</a><a href="#why-spotter">Why Spotter</a><a href="#getting-started">Getting started</a><a href="#stories-cards">Stories (Cards)</a><a href="#track-map">Track map</a><a href="#driver">Driver</a><a href="#telemetry">Telemetry</a><a href="#tyre-strategy">Tyre strategy</a><a href="#lap-chart">Lap chart</a><a href="#session">Session</a><a href="#danger">Danger</a><a href="#model">Model</a><a href="#raycerray">RaycerRay</a><a href="#graphics">Graphics</a><a href="#livery">Livery</a><a href="#director">Director</a><a href="#replay">Replay</a><a href="#map-builder">Map builder</a><a href="#stewards">Stewards</a><a href="#guide">Guide</a><a href="#settings">Settings</a><a href="#obs-setup-every-link">OBS setup: every link</a><a href="#tablet-web-and-multi-pc">Tablet, web and multi-PC</a><a href="#how-to-get-spotter">How to get Spotter</a><a href="#faq-and-limits">FAQ and limits</a></div></nav>
+<body><nav><div class="brand"><i></i>Spotter</div><div class="tabs"><a href="index.html" class="here">Feature deep dive</a><a href="setup.html" class="">Setup guide</a></div><div class="toc"><a href="#what-spotter-is">What Spotter is</a><a href="#why-spotter">Why Spotter</a><a href="#getting-started">Getting started</a><a href="#stories-cards">Stories (Cards)</a><a href="#track-map">Track map</a><a href="#driver">Driver</a><a href="#telemetry">Telemetry</a><a href="#tyre-strategy">Tyre strategy</a><a href="#lap-chart">Lap chart</a><a href="#session">Session</a><a href="#danger">Danger</a><a href="#model">Model</a><a href="#raycerray">RaycerRay</a><a href="#graphics">Graphics</a><a href="#livery">Livery</a><a href="#director">Director</a><a href="#replay">Replay</a><a href="#highlights">Highlights</a><a href="#map-builder">Map builder</a><a href="#stewards">Stewards</a><a href="#guide">Guide</a><a href="#settings">Settings</a><a href="#obs-setup-every-link">OBS setup: every link</a><a href="#tablet-web-and-multi-pc">Tablet, web and multi-PC</a><a href="#how-to-get-spotter">How to get Spotter</a><a href="#faq-and-limits">FAQ and limits</a></div></nav>
 <main><h1>Spotter — Feature Deep Dive</h1>
 <p><strong>Spotter lets one person run a TV-style F1 25 league broadcast.</strong> It watches all 20+ cars, calls the stories, moves the game's camera and puts the graphics on stream by itself.</p>
 <ul>
@@ -109,7 +109,7 @@ li{margin:4px 0}
 <tr>
 <td>Replays and stewarding</td>
 <td>Ask drivers for clips</td>
-<td>Every session recorded; jump to any incident on a loop, in 3D from any camera</td>
+<td>Every session recorded; jump to any incident on a loop, in 3D from any camera; a highlights reel made for you</td>
 </tr>
 </tbody>
 </table>
@@ -556,7 +556,8 @@ li{margin:4px 0}
 <li><strong>Recording:</strong> auto record (on by default) saves one compressed file per session. With it off, Spotter still keeps the last 4 sessions quietly, and "Save replay" keeps the one you want. A Record/Stop chip starts one by hand.</li>
 <li><strong>Timeline:</strong> lanes for flags, lap starts, pit stops and incidents across the whole session. Click an incident to jump to it with a ±10 s loop around it, for stewarding or a highlight.</li>
 <li><strong>3D replay:</strong> the session rebuilt in Spotter's own 3D world (see below), from any camera. It can be sent to OBS.</li>
-<li><strong>Rehearse or make highlights:</strong> the director, pop-ups and graphics run on a replay too.</li>
+<li><strong>Smooth at any speed:</strong> the cars move on a steady clock between the 30 positions a second the game sends, so the 3D doesn't stutter or jump back and forth, live, in replays and in slow motion. Starting, stopping and seeking still land exactly where the cars were.</li>
+<li><strong>Rehearse or make highlights:</strong> the director, pop-ups and graphics run on a replay too, and the Highlights page (below) finds the best moments for you.</li>
 </ul>
 <p><strong>The 3D world</strong> (used by the replay, the track map and the OBS window):</p>
 <ul>
@@ -564,6 +565,34 @@ li{margin:4px 0}
 <li>Every car with live steering, damage (dents, scuffs, broken wings) and its team livery; the safety car at its learned pace.</li>
 <li><strong>Cameras:</strong> TV, Chase, Onboard (adjustable on the Livery page), TV pod (matched to the game's), Heli, Free, and Auto (follows the director).</li>
 <li><strong>Look:</strong> HDR with bloom, sun flare, shadows, depth of field and lens effects, tuned in Settings.</li>
+<li><strong>Spinning tyres:</strong> at speed the tyre's coloured band and the SPOTTER lettering blur into a ring of compound colour, as on TV, instead of flickering. They turn at the replay's speed, so slow motion is clearer and a pause is sharp.</li>
+<li><strong>Show in 3D:</strong> switch off walls and fences, pit buildings, grandstands, trees and buildings, boards and marshal posts, or floodlights in Settings, when they're wrong or in the way on a track. The road, kerbs, run-off and pit lane always show.</li>
+</ul>
+<h2 id="highlights">Highlights</h2>
+<p><img class="tile" src="tiles/highlights.png" alt=""></p>
+<p><img class="shot" src="images/167.png" alt="The Highlights page in Singapore: 255 moments sorted by kind, each with its place on a mini map, the cars&#x27; team colours, the lap and race time, and Replay and Reel buttons; the top 10 are marked" loading="lazy"></p>
+<p class="caption">The Highlights page in Singapore: 255 moments sorted by kind, each with its place on a mini map, the cars&#x27; team colours, the lap and race time, and Replay and Reel buttons; the top 10 are marked</p>
+
+<p><strong>Pro (replay package; 3D needs the 3D package).</strong> Every pass, contact, crash, spin and safety car of the session, found and named for you, live or from a recording: "Pass · Turn 4 · Verstappen passes Russell", "Crash · Turn 1 · Russell".</p>
+<ul>
+<li><strong>One moment, once:</strong> a fight or a pile-up lasting a few seconds counts once, with every car in it, instead of one line per touch.</li>
+<li><strong>Each moment:</strong> its kind, the corner or sector, who, the lap and race time, the cars' team colours, and a mini map with the spot. <strong>Replay</strong> plays it on the Replay page, framed on its cars.</li>
+<li><strong>Filters:</strong> All, Crashes, Contact, Passes, Spins and offs, and Safety car, each with its count.</li>
+</ul>
+<p><img class="shot" src="images/168.png" alt="Filtered to the safety car: every deployment with its lap and time" loading="lazy"></p>
+<p class="caption">Filtered to the safety car: every deployment with its lap and time</p>
+
+<h3>The reel</h3>
+<p><img class="shot" src="images/166.png" alt="Your reel: the top 10 in race order, dragged into any order, with Play the reel, clip length, slow motion on hits and loop" loading="lazy"></p>
+<p class="caption">Your reel: the top 10 in race order, dragged into any order, with Play the reel, clip length, slow motion on hits and loop</p>
+
+<p>The top 10 moments are put together into one reel, mixed so a race full of contact still shows its passes. <strong>Play the reel</strong> plays them back to back on the Replay page, each with a title card. The OBS 3D window follows along (without the title card).</p>
+<ul>
+<li><strong>Make it yours:</strong> + Reel adds any moment, the box removes one, and dragging changes the order. "Back to the top 10" starts again.</li>
+<li><strong>Clips:</strong> Short (4 s before to 3 s after), Normal (7 s to 5 s) or Long (10 s to 8 s).</li>
+<li><strong>Slow motion on hits:</strong> crashes, contact, hits and spins play at half speed.</li>
+<li><strong>Loop:</strong> goes round again at the end, for a pre-show or a break.</li>
+<li><strong>The camera:</strong> on TV, Chase, Onboard or Heli it follows the moment's cars. On Auto it goes straight to them and stays on them, picking its own shots.</li>
 </ul>
 <h2 id="map-builder">Map builder</h2>
 <p><img class="tile" src="tiles/builder.png" alt=""></p>
@@ -643,7 +672,7 @@ li{margin:4px 0}
 </tr>
 <tr>
 <td>3D graphics</td>
-<td>Presets Low / Medium / High / Ultra, or resolution, frame-rate cap, shadows, anti-aliasing, glow, depth of field and lens one by one</td>
+<td>Presets Low / Medium / High / Ultra, or resolution, frame-rate cap, shadows, anti-aliasing, glow, depth of field and lens one by one; and Show in 3D: which scenery is drawn (walls, pit buildings, grandstands, trees, boards, floodlights)</td>
 </tr>
 <tr>
 <td>This PC only</td>
@@ -771,7 +800,7 @@ li{margin:4px 0}
 </tr>
 <tr>
 <td>Replay</td>
-<td>Replay with timeline</td>
+<td>Replay with timeline and Highlights</td>
 <td>1.19</td>
 </tr>
 <tr>
