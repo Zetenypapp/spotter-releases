@@ -1,5 +1,5 @@
 {
-  "version": "1.3.8",
+  "version": "1.3.9",
   "url": "https://github.com/Zetenypapp/spotter-releases/releases/latest",
-  "notes": "A new web and tablet view in the app's look, and export/import for settings, rules and track maps."
+  "notes": "Tall and mini pop-ups never show at once, and each has its own automatic switch."
 }
