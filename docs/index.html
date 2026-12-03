@@ -538,6 +538,7 @@ li{margin:4px 0}
 <li><strong>Pop-up rules:</strong> which tall pop-up goes up on which event and conditions, per session type, with priority, once or cooldown, and what takes it down (a timer, the gap growing, a pass, a pit stop, a camera change, the lap ending, a flag). Limits keep it calm: one at a time, a minimum gap, a maximum per lap, quiet at the start and in replays. They run with auto mode on or off.</li>
 <li><strong>Overlay defaults:</strong> what RaycerRay overlays go back to when a tap rule stops.</li>
 <li><strong>Automations can also switch RaycerRay overlays</strong> on or off after a delay, and can be bound to tap buttons on the RaycerRay page.</li>
+<li><strong>Share rules:</strong> Export and Import on the Automations and on the Pop-up rules save them as a file; importing adds the rules to the end of your list.</li>
 </ul>
 <h2 id="replay">Replay</h2>
 <p><img class="tile" src="tiles/replay.png" alt=""></p>
@@ -648,7 +649,11 @@ li{margin:4px 0}
 </tr>
 <tr>
 <td>Profiles</td>
-<td>Several setups (race, look and director settings), switched live with a click</td>
+<td>Several setups (race, look and director settings), switched live with a click; Export settings and Import settings share a profile as a file</td>
+</tr>
+<tr>
+<td>Maps</td>
+<td>Every learned track map: export one as a file, or import one from another Spotter (the map it replaces is kept in a backup folder)</td>
 </tr>
 <tr>
 <td>Game</td>
@@ -757,7 +762,8 @@ li{margin:4px 0}
 <h2 id="tablet-web-and-multi-pc">Tablet, web and multi-PC</h2>
 <p>Anyone on your network can open Spotter in a browser, so a co-host, steward or producer can work from a tablet or a second PC.</p>
 <ul>
-<li><strong>Web app</strong> on port 8080 of the Spotter PC: the live feed, map, broadcast view, telemetry and map builder, with the same licence gates as the desktop app.</li>
+<li><strong>Web app</strong> on port 8080 of the Spotter PC, in the same look as the desktop app: a left rail, the top bar and the timing tower, with Stories, Map, Driver (with the damage, wheels, power unit and gearbox drawings), Tyres, Laps, Session, Replay, Highlights, Stewards and Settings. Same licence gates as the desktop app. On a tablet held upright the rail moves to the bottom. A page opens straight from a link, such as <code>/#highlights</code>.</li>
+<li><strong>Watch-only link</strong> (the Share button): stewards and co-casters see everything and can't change anything.</li>
 <li><strong>Telemetry from another PC:</strong> Spotter can listen for the game's data across the network, so the game and Spotter don't need to share a machine.</li>
 <li><strong>SimHub remote:</strong> Spotter ships its own SimHub dashboard with extra overlay buttons, and a web editor (<code>/remote</code>) to restyle RaycerRay's remotes (positions, titles, colours, what's visible).</li>
 <li><strong>The pop-up and halo pages reload themselves</strong> after an update; refresh the other browser sources in OBS once.</li>

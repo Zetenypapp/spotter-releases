@@ -1,5 +1,5 @@
 {
-  "version": "1.3.7",
+  "version": "1.3.8",
   "url": "https://github.com/Zetenypapp/spotter-releases/releases/latest",
-  "notes": "Driver page fix: no more empty space under the left column."
+  "notes": "A new web and tablet view in the app's look, and export/import for settings, rules and track maps."
 }
