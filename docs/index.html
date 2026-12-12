@@ -46,13 +46,14 @@ li{margin:4px 0}
 #zoom img{max-width:100%;max-height:100%;border-radius:10px}
 @media (max-width:900px){nav{position:static;width:auto;border-right:0}main{margin-left:0;padding:24px 18px}}
 </style></head>
-<body><nav><div class="brand"><i></i>Spotter</div><div class="tabs"><a href="index.html" class="here">Feature deep dive</a><a href="setup.html" class="">Setup guide</a></div><div class="toc"><a href="#what-spotter-is">What Spotter is</a><a href="#why-spotter">Why Spotter</a><a href="#getting-started">Getting started</a><a href="#stories-cards">Stories (Cards)</a><a href="#track-map">Track map</a><a href="#driver">Driver</a><a href="#telemetry">Telemetry</a><a href="#tyre-strategy">Tyre strategy</a><a href="#lap-chart">Lap chart</a><a href="#session">Session</a><a href="#danger">Danger</a><a href="#model">Model</a><a href="#raycerray">RaycerRay</a><a href="#graphics">Graphics</a><a href="#livery">Livery</a><a href="#director">Director</a><a href="#replay">Replay</a><a href="#highlights">Highlights</a><a href="#map-builder">Map builder</a><a href="#stewards">Stewards</a><a href="#guide">Guide</a><a href="#settings">Settings</a><a href="#obs-setup-every-link">OBS setup: every link</a><a href="#tablet-web-and-multi-pc">Tablet, web and multi-PC</a><a href="#how-to-get-spotter">How to get Spotter</a><a href="#faq-and-limits">FAQ and limits</a></div></nav>
+<body><nav><div class="brand"><i></i>Spotter</div><div class="tabs"><a href="index.html" class="here">Feature deep dive</a><a href="setup.html" class="">Setup guide</a></div><div class="toc"><a href="#what-spotter-is">What Spotter is</a><a href="#why-spotter">Why Spotter</a><a href="#getting-started">Getting started</a><a href="#stories-cards">Stories (Cards)</a><a href="#track-map">Track map</a><a href="#driver">Driver</a><a href="#telemetry">Telemetry</a><a href="#tyre-strategy">Tyre strategy</a><a href="#lap-chart">Lap chart</a><a href="#session">Session</a><a href="#danger">Danger</a><a href="#model">Model</a><a href="#raycerray">RaycerRay</a><a href="#graphics">Graphics</a><a href="#livery">Livery</a><a href="#sponsors">Sponsors</a><a href="#director">Director</a><a href="#replay">Replay</a><a href="#highlights">Highlights</a><a href="#map-builder">Map builder</a><a href="#stewards">Stewards</a><a href="#league">League</a><a href="#guide">Guide</a><a href="#settings">Settings</a><a href="#obs-setup-every-link">OBS setup: every link</a><a href="#tablet-web-and-multi-pc">Tablet, web and multi-PC</a><a href="#how-to-get-spotter">How to get Spotter</a><a href="#faq-and-limits">FAQ and limits</a></div></nav>
 <main><h1>Spotter — Feature Deep Dive</h1>
 <p><strong>Spotter lets one person run a TV-style F1 25 league broadcast.</strong> It watches all 20+ cars, calls the stories, moves the game's camera and puts the graphics on stream by itself.</p>
 <ul>
 <li><strong>An automatic camera director</strong> that cuts to fights, crashes and overtakes with broadcast timing.</li>
 <li><strong>Stream graphics that run themselves:</strong> live map, 3D replays, 17 data pop-ups and 31 league social graphics, all branded for your league.</li>
-<li><strong>No setup per track:</strong> circuit maps learn themselves from the cars.</li>
+<li><strong>No setup per track:</strong> circuit maps learn themselves from the cars, and a free 3D editor dresses them with barriers, stands, sponsor boards and more.</li>
+<li><strong>League tools built in:</strong> standings, calendar, stewards' decisions and sponsors, all in the app.</li>
 <li><strong>Anti-cheat safe:</strong> it uses only the game's official telemetry, never game memory.</li>
 </ul>
 <h2 id="what-spotter-is">What Spotter is</h2>
@@ -111,6 +112,16 @@ li{margin:4px 0}
 <td>Ask drivers for clips</td>
 <td>Every session recorded; jump to any incident on a loop, in 3D from any camera; a highlights reel made for you</td>
 </tr>
+<tr>
+<td>Running the league</td>
+<td>Spreadsheets and Discord threads</td>
+<td>Standings, calendar, results and stewards' cases on the League page, filled from the race itself</td>
+</tr>
+<tr>
+<td>Track intros</td>
+<td>Edit a video by hand</td>
+<td>A flying lap of your dressed track rendered to MP4 from the Map builder</td>
+</tr>
 </tbody>
 </table>
 <p>It is built for the game, not adapted from real-world F1 tools, and it never touches the game itself.</p>
@@ -120,12 +131,12 @@ li{margin:4px 0}
 <li><strong>Install</strong> with the Windows installer from the release page. Spotter keeps its data in <code>%APPDATA%\Spotter</code> and recordings and graphics in <code>Documents\Spotter</code>.</li>
 <li><strong>Turn on telemetry in F1 25</strong> (Settings → Telemetry): UDP on, 2025 format, sent to the Spotter PC's address and port. Spotter's port is set in Settings → Connection (default 20778, so it can sit behind SimHub on 20777). It can also listen from another PC on the network.</li>
 <li><strong>Spectate a session.</strong> Cars, timing and the map appear as soon as packets arrive. The track map learns itself the first time Spotter sees a track (road edges, kerbs, run-off, walls, pit lane), and gets better every session.</li>
-<li><strong>Teach it your camera once.</strong> In the Camera view box on the RaycerRay page, Spotter learns what each team's TV pod looks like on your screen, so it can tell the pod from the broadcast camera.</li>
+<li><strong>Teach it your camera once.</strong> In the Camera view box on the Director page, Spotter learns what each team's TV pod looks like on your screen, so it can tell the pod from the broadcast camera. The 2025 and 2026 cars keep separate learns; pick the cars you race under <strong>Cars</strong>.</li>
 <li><strong>Add your OBS sources</strong> (see the Graphics and Track map pages below) and enter your licence key in Settings (see <a href="#how-to-get-spotter">How to get Spotter</a>).</li>
 </ol>
 <p><strong>Requirements:</strong> Windows 10/11, F1 25 (2026 season pack supported) or F1 24, picked at the top of Settings, a GPU with DirectX 12 for the 3D views (it falls back to OpenGL). OBS should use the "Windows 10 (1903 and up)" window capture method.</p>
 <p>Every step in detail, with the exact settings, a first-race checklist and troubleshooting: <a href="setup.html">Setup guide</a></p>
-<p>The rest of this document goes page by page, in the order of the app's left rail (18 pages). Free pages need no key; Pro pages need Spotter Pro or the matching package.</p>
+<p>The rest of this document goes page by page, in the order of the app's left rail (21 pages). Free pages need no key; Pro pages need Spotter Pro or the matching package.</p>
 <h2 id="stories-cards">Stories (Cards)</h2>
 <p><img class="tile" src="tiles/cards.png" alt=""></p>
 <p><img class="shot" src="images/91.png" alt="The Stories page during a race: a danger warning on top, a battle, a contact and an Overtake Mode attack below" loading="lazy"></p>
@@ -157,8 +168,9 @@ li{margin:4px 0}
 <ul>
 <li><strong>Learned, not drawn:</strong> road edges, kerbs, run-off, walls and the pit lane are learned from the cars' wheels the first time Spotter sees a track, and improve every session. No setup per track.</li>
 <li><strong>On the map:</strong> cars (logos show once a car is big enough), incidents where they happened, the safety car driving its learned pace, and its waiting spot (set with a right-click).</li>
-<li><strong>Panels round the map:</strong> session header, compact leaderboard (click to follow a car), the car on camera, and a race timeline of flags, pit stops and incidents.</li>
-<li><strong>View:</strong> 2D or full 3D (3D package). A side lane has two tabs: what this screen shows, and what the OBS window shows.</li>
+<li><strong>Panels over the map:</strong> session header, compact leaderboard, the car on camera, and a race timeline of flags, pit stops and incidents. Click any car, on the map or in the leaderboard, to follow it.</li>
+<li><strong>Pick what the car panel shows</strong> (side lane, Car panel tab): speed, gear, pedals, steering, delta to their own best, gaps, lap and lap time, tyres, fuel, stops, places gained, penalties and RPM.</li>
+<li><strong>View:</strong> 2D or full 3D (3D package), with everything placed in the Map builder's 3D editor. A side lane has two tabs: what this screen shows, and what the OBS window shows.</li>
 <li><strong>For OBS (OBS package):</strong> a pop-out map window and a 16:9 live window with its own layers and panels, both made to be window-captured.</li>
 </ul>
 <h2 id="driver">Driver</h2>
@@ -201,6 +213,7 @@ li{margin:4px 0}
 <li><strong>Laps:</strong> every lap with its sectors and gap to their best; <strong>Driving:</strong> top speed, full throttle, braking, coasting and peak cornering on their best lap, with a button to open it in Telemetry.</li>
 <li><strong>Position by lap</strong> with pit stops marked, and <strong>the car's own incidents</strong> (passes made and lost, penalties).</li>
 </ul>
+<p>A driver whose game telemetry is set to Restricted sends no car data, so the cards that need it are hidden for them instead of showing zeros.</p>
 <h2 id="telemetry">Telemetry</h2>
 <p><img class="tile" src="tiles/telemetry.png" alt=""></p>
 <p><img class="shot" src="images/116.png" alt="Russell&#x27;s best lap against Bearman&#x27;s: speed, throttle and brake, gear, steering, RPM, cornering g, wheelspin, tyre and brake temperature, ERS and the gap, with the side panel of stats and corner-by-corner brake points" loading="lazy"></p>
@@ -217,6 +230,38 @@ li{margin:4px 0}
 <li><strong>Big charts and full screen</strong> for a broadcast segment; also available as a browser page.</li>
 </ul>
 <p><strong>More channels:</strong> wheelspin, tyre temperature, hottest brake temperature and ERS store, all on the same lap distance with every corner marked. <strong>Side panel:</strong> both drivers' lap, difference, tyre and its age, top speed, full throttle, braking, coasting, wheelspins this lap and this session, where they spin most, and each corner's brake point and apex speed side by side. A mini map shows where the cursor is on track. Click any chart to fill the screen with it.</p>
+<ul>
+<li><strong>Ghost lap:</strong> switch on <strong>Ghost</strong> and both laps are driven round the track together, each on its own clock, over the top of the charts: in 3D with the 3D package, else in 2D. The charts' cursor follows the first driver's car until you point at a chart.</li>
+<li><strong>Saved laps:</strong> every human driver's laps (the last 12 and their best) are kept at the end of each session, a few KB a lap. Switch <strong>This session / Saved laps</strong> and compare any player's lap from any session on that track against any other.</li>
+</ul>
+<p><strong>More tabs on this page:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live telemetry</td>
+<td>The charts above</td>
+</tr>
+<tr>
+<td>Setups</td>
+<td>Every car right now: assists, tyres, fuel and setup. Online players who don't share their setup show as "not shared"</td>
+</tr>
+<tr>
+<td>Players</td>
+<td>Every human driver Spotter has seen, session by session, with a review of each saved session: pace chart, stints with tyre drop-off per lap (fuel-corrected), assist changes, setup against the session average, every lap, and a CSV export to <code>Documents\Spotter\exports</code></td>
+</tr>
+<tr>
+<td>Leagues</td>
+<td>Your League page's drivers matched to the players seen</td>
+</tr>
+</tbody>
+</table>
+<p>Hidden names ("Player") are kept by car number and team, and drivers with Restricted telemetry are marked. AI cars aren't kept.</p>
 <h2 id="tyre-strategy">Tyre strategy</h2>
 <p><img class="tile" src="tiles/tyres.png" alt=""></p>
 <p><img class="shot" src="images/118.png" alt="Tyre strategy on lap 23: every car&#x27;s stints by compound, the current lap marked, the projected rest of each stint, and age, stops, wear, laps left and time lost per lap on the right" loading="lazy"></p>
@@ -365,7 +410,6 @@ li{margin:4px 0}
 <li><strong>Tap buttons</strong> that run a director rule on the car on camera (overlays and camera views), and stop it on a second tap.</li>
 <li><strong>Stays in sync:</strong> Spotter reads what SimHub reports, presses until each overlay matches, and never fights the remote. When RaycerRay starts with everything showing, Spotter hides it all once.</li>
 <li><strong>Halo with the TV pod:</strong> the HALO overlay follows the TV pod view automatically. Set "your camera key" and the HALO drops the moment you leave the pod.</li>
-<li><strong>Camera view:</strong> this is where Spotter learns each team's TV pod look on your screen.</li>
 <li><strong>Replay and pop-out map layers:</strong> names, pit lane, walls and barriers on or off for those screens.</li>
 <li><strong>Spotter's own SimHub remote</strong> ships with extra buttons RaycerRay's remotes don't show.</li>
 </ul>
@@ -406,6 +450,15 @@ li{margin:4px 0}
 <p><strong>Halo.</strong> A see-through dial for the car on camera, as an OBS Browser Source. A sector timing arc runs over it (lap time, each sector purple, green or yellow), and you choose what the lower half shows: one big reading each, so it stays readable at halo size. Temps shows the hotter front and rear tyre, Wear the most worn tyre, Engine the most worn power unit part.</p>
 <div class="gal" style="--w:130px"><figure><img class="shot" src="images/halo_mph.png" alt="Speed" loading="lazy"><figcaption>Speed</figcaption></figure><figure><img class="shot" src="images/halo_fuel.png" alt="Fuel" loading="lazy"><figcaption>Fuel</figcaption></figure><figure><img class="shot" src="images/halo_tyres.png" alt="Tyres" loading="lazy"><figcaption>Tyres</figcaption></figure><figure><img class="shot" src="images/halo_gap.png" alt="Gaps" loading="lazy"><figcaption>Gaps</figcaption></figure><figure><img class="shot" src="images/halo_battery.png" alt="Battery" loading="lazy"><figcaption>Battery</figcaption></figure><figure><img class="shot" src="images/halo_lap.png" alt="Lap" loading="lazy"><figcaption>Lap</figcaption></figure><figure><img class="shot" src="images/halo_gained.png" alt="Gained/lost" loading="lazy"><figcaption>Gained/lost</figcaption></figure><figure><img class="shot" src="images/halo_temps.png" alt="Temps" loading="lazy"><figcaption>Temps</figcaption></figure><figure><img class="shot" src="images/halo_wear.png" alt="Wear" loading="lazy"><figcaption>Wear</figcaption></figure><figure><img class="shot" src="images/halo_engine.png" alt="Engine" loading="lazy"><figcaption>Engine</figcaption></figure></div>
 
+<p><strong>More halo pieces</strong>, each placed and switched on in the halo editor:</p>
+<ul>
+<li><strong>Live delta</strong> to the driver's own best lap.</li>
+<li><strong>Steering bar</strong> and a <strong>G-force dot</strong>.</li>
+<li><strong>Corner card:</strong> the lowest speed through the corner they're in, against the best anyone managed there on their best lap (Spotter's own corner numbers).</li>
+<li><strong>Pit stop timer</strong>, a <strong>tyre temperature ring</strong> on the dial, and the brake side glowing as the brakes heat up.</li>
+</ul>
+<p><strong>Look switches</strong>, all off until you turn them on: team colour accent, rolling speed digits, glass sheen, a staggered build-in, the speed warming up on the throttle, and four one-click themes. Any piece can be rotated (a slider, or Q / E).</p>
+<p><strong>The halo editor</strong> (Graphics page → Open editor): paste your own TV pod screenshot as the background (Ctrl+V, drop a file, or pick one; it's never shown in OBS), undo and redo, Ctrl+S, snapping to the centre and to other pieces (hold Shift to stop it), arrow-key nudging, sliders for every value, folding sections with search, saved presets, and share codes to swap a halo with another league.</p>
 <p><strong>Tall pop-ups.</strong> 400×800 graphics that slide in over the stream and go away on their own, as an OBS Browser Source; a demo mode with made-up cars helps you place it.</p>
 <table>
 <thead>
@@ -487,22 +540,33 @@ li{margin:4px 0}
 </table>
 <div class="gal" style="--w:150px"><figure><img class="shot" src="images/pop_battle.png" alt="Battle" loading="lazy"><figcaption>Battle</figcaption></figure><figure><img class="shot" src="images/pop_duel.png" alt="Sector duel" loading="lazy"><figcaption>Sector duel</figcaption></figure><figure><img class="shot" src="images/pop_tyres.png" alt="Tyre strategy" loading="lazy"><figcaption>Tyre strategy</figcaption></figure><figure><img class="shot" src="images/pop_pulse.png" alt="Race pulse" loading="lazy"><figcaption>Race pulse</figcaption></figure><figure><img class="shot" src="images/pop_times.png" alt="Lap times" loading="lazy"><figcaption>Lap times</figcaption></figure><figure><img class="shot" src="images/pop_chart.png" alt="Lap chart" loading="lazy"><figcaption>Lap chart</figcaption></figure><figure><img class="shot" src="images/pop_trap.png" alt="Speed trap" loading="lazy"><figcaption>Speed trap</figcaption></figure><figure><img class="shot" src="images/pop_lapone.png" alt="Lap 1 recap" loading="lazy"><figcaption>Lap 1 recap</figcaption></figure><figure><img class="shot" src="images/pop_pit.png" alt="Pit window" loading="lazy"><figcaption>Pit window</figcaption></figure><figure><img class="shot" src="images/pop_stint.png" alt="Stint compare" loading="lazy"><figcaption>Stint compare</figcaption></figure><figure><img class="shot" src="images/pop_points.png" alt="As it stands" loading="lazy"><figcaption>As it stands</figcaption></figure><figure><img class="shot" src="images/pop_penalty.png" alt="Penalty watch" loading="lazy"><figcaption>Penalty watch</figcaption></figure><figure><img class="shot" src="images/pop_mates.png" alt="Teammates" loading="lazy"><figcaption>Teammates</figcaption></figure><figure><img class="shot" src="images/pop_story.png" alt="What happened" loading="lazy"><figcaption>What happened</figcaption></figure><figure><img class="shot" src="images/pop_stops.png" alt="Pit stops" loading="lazy"><figcaption>Pit stops</figcaption></figure><figure><img class="shot" src="images/pop_safety.png" alt="Safety car recap" loading="lazy"><figcaption>Safety car recap</figcaption></figure><figure><img class="shot" src="images/pop_ers.png" alt="Battery battle" loading="lazy"><figcaption>Battery battle</figcaption></figure></div>
 
-<p>Show any pop-up by hand here, or let the Pop-up rules on the Director page run them. Either way they never move the camera.</p>
-<p><strong>Mini pop-ups.</strong> The same 17 at 200×400 for a smaller corner of the stream, each drawn again with fewer details so it stays readable: the big interval but no pedal bars in Battle, the top 10 with tyre chips and laps of life left in Tyre strategy, the sector winners without the full timing table in Sector duel. A page of its own (<code>/graphics/mini</code>) with its own row and buttons on the Graphics page, so it can show something different from the tall one; the Pop-up rules show their pop-ups on both.</p>
+<p>Show any pop-up by hand here, or let the Pop-up rules on the Director page run them. Either way they never move the camera. The tall and mini pop-ups never show at once: when one goes up, the other comes down.</p>
+<p><strong>Mini pop-ups.</strong> The same 17 at 200×400 for a smaller corner of the stream, each drawn again with fewer details so it stays readable: the big interval but no pedal bars in Battle, the top 10 with tyre chips and laps of life left in Tyre strategy, the sector winners without the full timing table in Sector duel. A page of its own (<code>/graphics/mini</code>) with its own row and buttons on the Graphics page. Tall and mini each have their own <strong>Automatic</strong> switch: with only one on, every pop-up rule goes to it; with both on, the rules take turns.</p>
 <div class="gal" style="--w:110px"><figure><img class="shot" src="images/mini_battle.png" alt="Battle" loading="lazy"><figcaption>Battle</figcaption></figure><figure><img class="shot" src="images/mini_duel.png" alt="Sector duel" loading="lazy"><figcaption>Sector duel</figcaption></figure><figure><img class="shot" src="images/mini_tyres.png" alt="Tyre strategy" loading="lazy"><figcaption>Tyre strategy</figcaption></figure><figure><img class="shot" src="images/mini_pulse.png" alt="Race pulse" loading="lazy"><figcaption>Race pulse</figcaption></figure><figure><img class="shot" src="images/mini_times.png" alt="Lap times" loading="lazy"><figcaption>Lap times</figcaption></figure><figure><img class="shot" src="images/mini_chart.png" alt="Lap chart" loading="lazy"><figcaption>Lap chart</figcaption></figure><figure><img class="shot" src="images/mini_trap.png" alt="Speed trap" loading="lazy"><figcaption>Speed trap</figcaption></figure><figure><img class="shot" src="images/mini_lapone.png" alt="Lap 1 recap" loading="lazy"><figcaption>Lap 1 recap</figcaption></figure><figure><img class="shot" src="images/mini_pit.png" alt="Pit window" loading="lazy"><figcaption>Pit window</figcaption></figure><figure><img class="shot" src="images/mini_stint.png" alt="Stint compare" loading="lazy"><figcaption>Stint compare</figcaption></figure><figure><img class="shot" src="images/mini_points.png" alt="As it stands" loading="lazy"><figcaption>As it stands</figcaption></figure><figure><img class="shot" src="images/mini_penalty.png" alt="Penalty watch" loading="lazy"><figcaption>Penalty watch</figcaption></figure><figure><img class="shot" src="images/mini_mates.png" alt="Teammates" loading="lazy"><figcaption>Teammates</figcaption></figure><figure><img class="shot" src="images/mini_story.png" alt="What happened" loading="lazy"><figcaption>What happened</figcaption></figure><figure><img class="shot" src="images/mini_stops.png" alt="Pit stops" loading="lazy"><figcaption>Pit stops</figcaption></figure><figure><img class="shot" src="images/mini_safety.png" alt="Safety car recap" loading="lazy"><figcaption>Safety car recap</figcaption></figure><figure><img class="shot" src="images/mini_ers.png" alt="Battery battle" loading="lazy"><figcaption>Battery battle</figcaption></figure></div>
 
 <h2 id="livery">Livery</h2>
 <p><img class="tile" src="tiles/livery.png" alt=""></p>
 <p><strong>Pro (livery).</strong> The 2026 car in each team's colours with your league's own sponsors. Drag to turn it, scroll to zoom.</p>
 <ul>
-<li><strong>The car:</strong> a 2026-regulation model built for Spotter (generic, not any team's design). It is the car drawn for every car in the 3D views.</li>
-<li><strong>Team colours:</strong> main and second colour per team, with sensible defaults.</li>
+<li><strong>The car:</strong> a 2026-regulation model built for Spotter. It is the car drawn for every car in the 3D views, with a working steering wheel, rev lights and rear lights.</li>
+<li><strong>Team paint layouts:</strong> each 2026 team's car wears its own paint layout, matched to the real car's colours and shapes (no team logos or sponsor names). Your league's own colours on this page recolour the layout.</li>
+<li><strong>Team colours:</strong> main, second and third colour per team, with sensible defaults.</li>
 <li><strong>Sponsors:</strong> logos on 15+ spots (nose, chassis, sidepods, engine cover, airbox, halo, mirrors, front and rear wings and endplates), per team or for every car. Spots that face up also show on the 2D map's cars once you zoom in.</li>
 <li><strong>3D / 2D switch:</strong> see the car as on the 3D views or from above as on the maps.</li>
 <li><strong>Safety car:</strong> its own livery and sponsor spots (2D for now).</li>
-<li><strong>Damage preview:</strong> how the car looks as damage grows (panels dent and scrape, a wing breaks off from 60%, a tyre at 100% is punctured), from light contact to a lost front wing.</li>
+<li><strong>Damage preview:</strong> how the car looks as damage grows (panels dent and scrape, a wing breaks off from 60%, a tyre at 100% is punctured), from light contact to a lost front wing. A wheel torn off in a crash takes its brake with it and stays tied to the car by its tethers, as on the real cars.</li>
 <li><strong>Onboard camera:</strong> height, forward/back, field of view and look-down for the onboard camera in every 3D view, with a reset to the T-cam.</li>
 </ul>
+<h2 id="sponsors">Sponsors</h2>
+<p><img class="tile" src="tiles/sponsors.png" alt=""></p>
+<p><strong>Pro (sponsors).</strong> Your league's sponsors in one place, ready for the 3D track.</p>
+<ul>
+<li><strong>Each sponsor:</strong> name, tier (Title, Gold or Partner), brand colours, and its logo files. Add files with the button or drop them on the window. They're <strong>copied into Spotter's own folder</strong>, so deleting the originals loses nothing. Each file is marked as banner, icon or full colour from its shape, and you can change that.</li>
+<li><strong>Leagues and teams:</strong> pick which leagues carry the sponsor (League page names), and in each league either every team or only some.</li>
+<li><strong>On the track:</strong> switch on <strong>Trackside boards (3D)</strong> and the sponsor appears on every board, banner, flag, tyre-wall belt and barrier panel placed in the Map builder's 3D editor. Logos keep their shape, repeat along long boards, turn to run up tall flags, and use the logo file that best fits each face. On <strong>Auto</strong>, each 24 m stretch of each side of the track gets one sponsor, as at a real circuit, with Title sponsors three times as likely as Partners and Gold twice as likely. Any piece can also be set to one sponsor, or to none.</li>
+<li><strong>Coming later:</strong> the car livery, league graphics, stream and halo switches are saved already but don't show sponsors yet.</li>
+</ul>
+<p>Logos are PNG or JPG.</p>
 <h2 id="director">Director</h2>
 <p><img class="tile" src="tiles/director.png" alt=""></p>
 <p><img class="shot" src="images/131.png" alt="Camera control and the director&#x27;s keys and TV pod rules" loading="lazy"></p>
@@ -535,6 +599,7 @@ li{margin:4px 0}
 </ul>
 <p><strong>Also on this page:</strong></p>
 <ul>
+<li><strong>Camera view:</strong> where Spotter learns each team's TV pod look on your screen, and the broadcast camera's, so it can tell which view is up. <strong>Cars: 2025 cars / 2026 cars</strong> keeps a separate set of learns for each, since the cockpits differ; switching never loses what you taught the other. If the pod for a learned team stops being recognised, the box asks you to <strong>Learn TV pod again</strong>.</li>
 <li><strong>Pop-up rules:</strong> which tall pop-up goes up on which event and conditions, per session type, with priority, once or cooldown, and what takes it down (a timer, the gap growing, a pass, a pit stop, a camera change, the lap ending, a flag). Limits keep it calm: one at a time, a minimum gap, a maximum per lap, quiet at the start and in replays. They run with auto mode on or off.</li>
 <li><strong>Overlay defaults:</strong> what RaycerRay overlays go back to when a tap rule stops.</li>
 <li><strong>Automations can also switch RaycerRay overlays</strong> on or off after a delay, and can be bound to tap buttons on the RaycerRay page.</li>
@@ -552,6 +617,11 @@ li{margin:4px 0}
 <p class="caption">The replay controls: speeds from 0.1x to 2x, loop and focus, the flags, pits and incidents lanes, zoom, 2D/3D and recording buttons</p>
 
 <p><strong>Controls:</strong> Live, Pause and step back or forward; speeds 0.1x, 0.25x, 0.5x, 1x and 2x; Loop, Focus here and Clear focus. A focus strip under the timeline spreads ±10 s round the moment with every event named. Zoom from the whole track down to 25 m, or follow a car; switch 2D or 3D for this screen and for the OBS window separately; Record, Save replay or Open an old recording.</p>
+<ul>
+<li><strong>Jumps:</strong> -30 s to +30 s buttons, and a <strong>Go to</strong> box: <code>12:30</code> from the start, <code>-2:00</code> before the end.</li>
+<li><strong>Hide controls</strong> folds everything into one row and a slim timeline, remembered between sessions.</li>
+<li><strong>Its own side panel:</strong> the watched car's panel (speed, pedals, steering, gear, battery, position, lap and more, with its own choice of fields, separate from the Track map's), and a leaderboard. While rewinding inside a live session it shows the replayed moment.</li>
+</ul>
 <p><strong>Pro (replay; 3D needs the 3D package).</strong> Play back any recorded session with the map, feed, graphics and director all working as if it were live.</p>
 <ul>
 <li><strong>Recording:</strong> auto record (on by default) saves one compressed file per session. With it off, Spotter still keeps the last 4 sessions quietly, and "Save replay" keeps the one you want. A Record/Stop chip starts one by hand.</li>
@@ -563,7 +633,8 @@ li{margin:4px 0}
 <p><strong>The 3D world</strong> (used by the replay, the track map and the OBS window):</p>
 <ul>
 <li>The learned circuit with real elevation: road, kerbs, run-off, walls, pit lane and garages with crews, grandstands and crowds, marshal posts with flag panels, braking boards, billboards, floodlights at night, wet patches and spray in the rain, start lights, sparks, flashing rear lights and exhaust flames.</li>
-<li>Every car with live steering, damage (dents, scuffs, broken wings) and its team livery; the safety car at its learned pace.</li>
+<li>Everything placed in the Map builder's 3D editor: barriers, fences, stands, sponsor boards with your sponsors' logos, buildings, trees and people.</li>
+<li>Every car with live steering, damage (dents, scuffs, broken wings, wheels torn off on their tethers), its team's own paint layout and your livery; the safety car at its learned pace.</li>
 <li><strong>Cameras:</strong> TV, Chase, Onboard (adjustable on the Livery page), TV pod (matched to the game's), Heli, Free, and Auto (follows the director).</li>
 <li><strong>Look:</strong> HDR with bloom, sun flare, shadows, depth of field and lens effects, tuned in Settings.</li>
 <li><strong>Spinning tyres:</strong> at speed the tyre's coloured band and the SPOTTER lettering blur into a ring of compound colour, as on TV, instead of flickering. They turn at the replay's speed, so slow motion is clearer and a pause is sharp.</li>
@@ -600,7 +671,56 @@ li{margin:4px 0}
 <p><img class="shot" src="images/140.png" alt="The Map builder on a new track: kerbs and edges coloured locked, building or not sure, barrier hits, corner speeds, and the progress panel (lap driven, track discovered, edges and kerbs locked in, grass, gravel, run-off, walls, pit boxes)" loading="lazy"></p>
 <p class="caption">The Map builder on a new track: kerbs and edges coloured locked, building or not sure, barrier hits, corner speeds, and the progress panel (lap driven, track discovered, edges and kerbs locked in, grass, gravel, run-off, walls, pit boxes)</p>
 
-<p><strong>Free.</strong> Watch a track being learned, kerb by kerb: how much of the lap has been driven, how much of the track is found, which edges and kerbs are locked in and which are still getting there. Also a browser page for OBS, a good pre-show segment on a new circuit.</p>
+<p><strong>Free.</strong> Two tabs: <strong>Learning map</strong> shows how the track is being learned, and the <strong>3D editor</strong> dresses the learned track and fixes it by hand.</p>
+<h3>Learning map</h3>
+<p>Watch a track being learned, kerb by kerb: how much of the lap has been driven, how much of the track is found, which edges and kerbs are locked in and which are still getting there. Also a browser page for OBS (<code>/builder</code>), a good pre-show segment on a new circuit.</p>
+<p><strong>Direct override:</strong> while it's on, the wheels of your own car (or the car on camera) write straight into the map wherever it drives: tarmac pushes the edge out, a kerb puts the kerb at the edge, grass or gravel pulls the edge in. Drive the bits the map got wrong, then stop it. A red <strong>MAP OVERRIDE ON</strong> bar shows on every page while it's on (click it to stop), and it's always off when Spotter starts. <strong>Clear driven changes</strong> takes it all back.</p>
+<p><strong>Learning stays safe:</strong> a single point of the road can't jump away from the saved map on its own (a car's odd line, a pit-exit, a crash path); only a whole stretch that really disagrees is moved. Road widths are kept within sensible limits and change gradually, so one bad reading can't put a bulge or a notch in the road.</p>
+<h3>3D editor</h3>
+<p>Place real trackside objects on the learned track in 3D. They show in every 3D view: the track map, replays, highlights and OBS. Layouts are saved per track as you go, apart from the learned map, so learning never moves them.</p>
+<ul>
+<li><strong>Library:</strong> over 1,400 models in groups (barriers, kerbs, ground paint, sponsor boards, fences, pit, stands and crowds, lights, marshals, buildings, nature, vehicles and more), with search, a picture of each, and lengths and curves to pick from.</li>
+<li><strong>Presets:</strong> 56 ready sets, such as a marshal post with its crew, tyre-wall builds, 300/200/100 braking boards, pit lane kit, camera positions, crowds and buildings. Boards face the oncoming cars by themselves.</li>
+<li><strong>Auto-dress track:</strong> one button lays DRS/Overtake boards and lines from the session's zones, braking boards before slow corners after a straight, marshal posts at each marshal zone, and armco along the walls cars have hit. Running it again replaces only its own pieces, and one undo takes it all back.</li>
+<li><strong>Tools:</strong> <strong>Select</strong> (click, Ctrl+click or drag a box; the gizmo moves, turns, tilts and scales the whole group), <strong>Place</strong> (click to place; with a barrier picked, drag along the track to lay a whole run), <strong>Line</strong> (click points along a curve, double-click or Enter to finish; barriers are chained gap-free with the longest piece that fits), and <strong>Track</strong> (below).</li>
+<li><strong>Fits the track:</strong> pieces follow the ground's slope (<strong>Follow the ground</strong>), slide smoothly round corners, and any straight piece can be bent to a curve.</li>
+<li><strong>Sponsors:</strong> boards, banners, flags and barrier panels carry your sponsors' logos from the Sponsors page.</li>
+<li><strong>Fly around:</strong> WASD or arrows, Q / E to turn, Shift for speed, wheel to zoom (0.8 m to 3 km), right-drag to look, middle-drag to slide. Ctrl+Z / Ctrl+Y undo and redo.</li>
+</ul>
+<p><strong>Track tool: fix the map by hand.</strong> Hand edits sit on top of the learned map, are saved per track, and learning never undoes them.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reshape</td>
+<td>Drag the handles on the middle line (white) or the edges (orange) to bend the road or move an edge; the new road is previewed as you drag</td>
+</tr>
+<tr>
+<td>Draw edge</td>
+<td>Drag along where an edge really is, with a kerb along it if you want</td>
+</tr>
+<tr>
+<td>Road edge, Kerb, Run-off, Grass, Gravel, Move road</td>
+<td>Drag along the track to widen or narrow it, add or remove kerbs, set the run-off and what lies past it, or shift the road sideways</td>
+</tr>
+<tr>
+<td>Smooth</td>
+<td>Takes out the wobbles in a stretch</td>
+</tr>
+<tr>
+<td>Walls</td>
+<td>Click points to draw a wall, double-click to finish; click a wall to pick or delete it</td>
+</tr>
+</tbody>
+</table>
+<p>Each edit fades into the learned map over 15 m, and the panel lists every edit to pick, retune or remove. Stretches whose width is outside what's real for that circuit are drawn red.</p>
+<p><strong>Car paths:</strong> every car's drive as a line on the 3D track, coloured by team or by speed, for the last 1, 2 or 5 laps or all of them, plus the <strong>racing line</strong> worked out from the five fastest clean laps. Live or from a replay.</p>
+<p><strong>Intro video:</strong> renders a flying lap of the dressed track to an MP4, for the start of a stream. A title card with the length, turns and zones; one lap with the camera slowing through corners and naming each turn with its apex speed, the straights and the sectors; and a pull-up to an overhead of the whole circuit. Pick 1080p, 1440p, 4K or a custom size, 30 or 60 fps, lap length (20–120 s) and quality, with labels and the ending shot on or off. It renders in the background with a progress bar and Stop, and saves to <code>Documents\Spotter\intros</code> unless you pick another place. Draft maps (not yet fully learned) can't make one.</p>
 <h2 id="stewards">Stewards</h2>
 <p><img class="tile" src="tiles/stewards.png" alt=""></p>
 <p><img class="shot" src="images/97.png" alt="The incident feed grouped by lap: impacts with their g-force, crashes with the damage done, contacts with severity, blue flags, each with a Replay button" loading="lazy"></p>
@@ -627,8 +747,60 @@ li{margin:4px 0}
 <li><strong>Feed grouped by lap,</strong> with tabs per category and counts (contact, penalties, warnings, track limits and so on).</li>
 <li><strong>Detail panel</strong> for each incident with a mini map of where it happened.</li>
 <li><strong>Session summary and a shareable report card.</strong></li>
-<li>With the Replay page, any incident can be watched again on a loop.</li>
+<li><strong>Search</strong> by name or word, plus laps (<code>lap 30</code>, <code>l30</code>, <code>laps 10-15</code>), sector (<code>s3</code>) and turn (<code>t14</code>, <code>corner 14</code>). A word one letter off is corrected for you, with a note saying what it searched for.</li>
+<li>With the Replay page, any incident can be watched again on a loop. <strong>Send to OBS</strong> plays it in the OBS window without leaving this page.</li>
 </ul>
+<h2 id="league">League</h2>
+<p><img class="tile" src="tiles/league.png" alt=""></p>
+<p><strong>Pro (league).</strong> Run the whole championship in Spotter, in its own look built around your league's colours. A back arrow returns to where you were.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overview</td>
+<td>Where the season stands at a glance</td>
+</tr>
+<tr>
+<td>Calendar</td>
+<td>Every round and its track, with an Edit / Done mode</td>
+</tr>
+<tr>
+<td>Results</td>
+<td>Each round's result; a finished race fills itself in from Spotter and waits for you to check and confirm it</td>
+</tr>
+<tr>
+<td>Standings</td>
+<td>Drivers and teams with every round's points; points can be set by hand where needed</td>
+</tr>
+<tr>
+<td>Title fight</td>
+<td>Who can still win it and a chart of the run so far</td>
+</tr>
+<tr>
+<td>Stewards</td>
+<td>Cases with a verdict: time penalties, penalty points, disqualification or a race ban, each with a graphic</td>
+</tr>
+<tr>
+<td>Penalty points</td>
+<td>Each driver's points, the ban limit and when points expire</td>
+</tr>
+<tr>
+<td>Drivers &amp; teams</td>
+<td>The entry list; <strong>Add from this session</strong> takes the drivers from the game</td>
+</tr>
+<tr>
+<td>Rules &amp; settings</td>
+<td>Several leagues, points systems (race, sprint, fastest lap with an optional top-10 rule, pole), a new season, and an example season to try it out</td>
+</tr>
+</tbody>
+</table>
+<p><strong>From the race to the table:</strong> when a race's final classification arrives, it goes to the first open round on that track (else the next open round) as a recorded result. You check it in the editor, and new names become drivers when you confirm. Decided time penalties are added and the order re-sorted, a disqualified driver goes last with no points, and retirements come after the finishers.</p>
+<p><strong>Graphics:</strong> "Make the standings graphic" and each case's <strong>Graphic</strong> button fill the Graphics page's league graphics. A red dot on the rail means a recorded race is waiting to be checked.</p>
 <h2 id="guide">Guide</h2>
 <p><img class="tile" src="tiles/guide.png" alt=""></p>
 <p><strong>Free.</strong> The in-app welcome: a four-step quickstart, the free pages and what each Pro feature adds, with a shortcut to enter a key.</p>
@@ -681,7 +853,7 @@ li{margin:4px 0}
 </tr>
 <tr>
 <td>This PC only</td>
-<td>Settings kept per machine, such as window layout</td>
+<td>Settings kept per machine: the app's Look (New or Classic), timing tower side and gaps, text size, the Spotter window's level (Behind everything, Normal or Always on top), and <strong>Leave the game focused</strong> (on: clicking Spotter never pauses F1 25)</td>
 </tr>
 <tr>
 <td>Start again</td>
@@ -762,7 +934,8 @@ li{margin:4px 0}
 <h2 id="tablet-web-and-multi-pc">Tablet, web and multi-PC</h2>
 <p>Anyone on your network can open Spotter in a browser, so a co-host, steward or producer can work from a tablet or a second PC.</p>
 <ul>
-<li><strong>Web app</strong> on port 8080 of the Spotter PC, in the same look as the desktop app: a left rail, the top bar and the timing tower, with Stories, Map, Driver (with the damage, wheels, power unit and gearbox drawings), Tyres, Laps, Session, Replay, Highlights, Stewards and Settings. Same licence gates as the desktop app. On a tablet held upright the rail moves to the bottom. A page opens straight from a link, such as <code>/#highlights</code>.</li>
+<li><strong>Web app</strong> on port 8080 of the Spotter PC, in the desktop app's new look: a slim rail, a top bar of chips and a two-line timing tower (interval or gap to the leader), with Stories, Map, Driver (with the damage, wheels, power unit and gearbox drawings), Tyres, Laps, Session, Replay, Highlights, Stewards and Settings. Same licence gates as the desktop app. On a tablet held upright the rail moves to the bottom. A page opens straight from a link, such as <code>/#highlights</code>.</li>
+<li><strong>The web map</strong> has its own camera: drag to move, wheel or pinch to zoom, two fingers to pan, double-click or double-tap to fit, and +, - and Fit buttons. Tap a car or its leaderboard row to follow it. The leaderboard and car panel can be switched off in the top bar, remembered per screen. On a phone the map fills the width.</li>
 <li><strong>Watch-only link</strong> (the Share button): stewards and co-casters see everything and can't change anything.</li>
 <li><strong>Telemetry from another PC:</strong> Spotter can listen for the game's data across the network, so the game and Spotter don't need to share a machine.</li>
 <li><strong>SimHub remote:</strong> Spotter ships its own SimHub dashboard with extra overlay buttons, and a web editor (<code>/remote</code>) to restyle RaycerRay's remotes (positions, titles, colours, what's visible).</li>
@@ -773,7 +946,7 @@ li{margin:4px 0}
 <p><strong>Buy a key:</strong> message <strong>z3t3ny</strong> on Discord. Say whether you want Everything or which packages, and you get a licence key back.</p>
 <p><strong>Activate:</strong> paste the key into Settings → Spotter Pro. The pages it covers appear right away. Online keys are checked each time Spotter opens and keep working offline for up to 14 days.</p>
 <h3>Free, no key</h3>
-<p>Stories, Driver, Tyre strategy, Session, Stewards, Lap chart and Map builder, plus the Guide, Settings, the leaderboard and the tablet/web view. Recording every session is free too; watching it back is Replay.</p>
+<p>Stories, Driver, Tyre strategy, Session, Stewards, Lap chart and Map builder (with the 3D editor, track fixes and intro videos), plus the Guide, Settings, the leaderboard and the tablet/web view. Recording every session is free too; watching it back is Replay.</p>
 <h3>Prices (per month)</h3>
 <table>
 <thead>
@@ -839,13 +1012,24 @@ li{margin:4px 0}
 <td>Livery page (team colours and sponsor logos)</td>
 <td>0.39</td>
 </tr>
+<tr>
+<td>League</td>
+<td>League page: standings, calendar, results and stewards' cases</td>
+<td>ask</td>
+</tr>
+<tr>
+<td>Sponsors</td>
+<td>Sponsors page and sponsor logos on the 3D track</td>
+<td>ask</td>
+</tr>
 </tbody>
 </table>
-<p>Bought one by one, the packages add up to €12.71, so Everything saves €0.72 a month. Pages a key doesn't cover are hidden rather than shown locked, so the app stays clean.</p>
+<p>Bought one by one, the priced packages add up to €12.71, so Everything saves €0.72 a month. League and Sponsors are new: they're in Everything, and for either on its own, ask on Discord. Pages a key doesn't cover are hidden rather than shown locked, so the app stays clean.</p>
 <h2 id="faq-and-limits">FAQ and limits</h2>
 <p><strong>Is it safe with EA's anti-cheat?</strong> Yes. Spotter only uses the official UDP telemetry, a screen read and normal key presses; it never touches game memory or the game process.</p>
 <p><strong>Does it work with SimHub?</strong> Yes. Run SimHub on the game's port and Spotter on the next one (default 20778), with SimHub forwarding to Spotter. Spotter can also forward to SimHub instead, but only while Spotter is open: when it's closed or playing a recording, SimHub gets nothing from it.</p>
-<p><strong>Do I need to set up each track?</strong> No. Maps learn themselves while you spectate and improve each session. The safety car's waiting spot can be set by right-clicking the map.</p>
+<p><strong>Do I need to set up each track?</strong> No. Maps learn themselves while you spectate and improve each session. Where a map is still wrong, fix it in the Map builder (Track tool, or drive it with Direct override); dressing it in 3D is optional. The safety car's waiting spot can be set by right-clicking the map.</p>
+<p><strong>Can I move my maps and layouts to another PC?</strong> Maps: Settings → Maps exports and imports them. Your 3D layouts are in the <code>builder</code> folder of Spotter's settings folder (Settings → Open settings folder).</p>
 <p><strong>Can it pick a car directly?</strong> The game has no "go to car" key, so the director steps through cars with the game's own keys at high speed. It learns the order and takes the short way round.</p>
 <p><strong>Known limits, set by what the game sends:</strong></p>
 <ul>

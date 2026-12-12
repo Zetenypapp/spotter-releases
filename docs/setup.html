@@ -109,14 +109,15 @@ li{margin:4px 0}
 <h2 id="2-camera-control">2. Camera control</h2>
 <p>The director moves the game's spectator camera by pressing the same keys you would. It never touches game memory.</p>
 <ol>
-<li><strong>Run F1 25 in Windowed (Fullscreen)</strong> (borderless). Spotter reads the game window to know which view is up, and only presses keys while the game is the window in front.</li>
+<li><strong>Run F1 25 in Windowed (Fullscreen)</strong> (borderless). Spotter reads the game window to know which view is up, and only presses keys while the game is the window in front. Keep <strong>Settings → This PC only → Leave the game focused</strong> on, so clicking Spotter never pauses the game.</li>
 <li><strong>Director page → Camera control:</strong> set it to <strong>On</strong>. <strong>Practice</strong> runs everything but never presses a key: good for a first look.</li>
 <li><strong>Director page → key boxes:</strong> click each box, then press the key you use in the game:<ul>
 <li><strong>Next car key</strong> and <strong>Previous car key</strong>: the spectator keys that cycle cars.</li>
 <li><strong>TV pod / broadcast key</strong>: the game's key that switches between the two views. Spotter only presses it when the wrong view is up.</li>
 </ul>
 </li>
-<li><strong>Teach it the views</strong> (RaycerRay page → Camera view box):<ul>
+<li><strong>Teach it the views</strong> (Director page → Camera view box):<ul>
+<li>Under <strong>Cars</strong>, pick <strong>2025 cars</strong> or <strong>2026 cars</strong>, whichever your league races. Each keeps its own learns.</li>
 <li>Put the game on the broadcast camera and press <strong>Learn broadcast</strong>.</li>
 <li>Spectate a car in the TV pod and press <strong>Learn TV pod (spectate a car)</strong>. Repeat for each team: the halo looks different per team, and the box lists the teams learned so far.</li>
 <li><strong>Show what it sees</strong> displays the live read, to check it.</li>
@@ -141,6 +142,8 @@ li{margin:4px 0}
 <li><strong>League colours:</strong> background and text colours for the graphics.</li>
 <li><strong>Driver names:</strong> the game sends one name per driver (the gamertag online, the driver in AI races); choose how they are shown.</li>
 <li><strong>Livery page:</strong> team paint and sponsor logos for the 3D car and the map's cars. Put logo files in the <code>liveries</code> folder (Settings → Open settings folder) and pick them per spot.</li>
+<li><strong>Sponsors page:</strong> your league's sponsors with their logos, tiers and colours. Switch on <strong>Trackside boards (3D)</strong> to put them on the boards and banners you place in the Map builder's 3D editor.</li>
+<li><strong>League page:</strong> add your league's drivers, teams, calendar and points system, so race results land in the standings by themselves.</li>
 </ul>
 <p><strong>Profiles</strong> (Settings → Profiles) keep separate setups, such as one per league, each with its own look, race and director settings. Click one to switch live.</p>
 <h2 id="4-obs-step-by-step">4. OBS step by step</h2>
@@ -421,8 +424,8 @@ li{margin:4px 0}
 </tr>
 <tr>
 <td>Wrong view detected (pod vs broadcast)</td>
-<td>Team not learned, or the game is in exclusive fullscreen</td>
-<td>Learn that team's TV pod; use Windowed (Fullscreen); press <strong>Learn TV pod again</strong> if the Camera view box asks</td>
+<td>Team not learned, the wrong cars picked, or the game is in exclusive fullscreen</td>
+<td>Director page → Camera view: pick the right <strong>Cars</strong> (2025 or 2026), learn that team's TV pod; use Windowed (Fullscreen); press <strong>Learn TV pod again</strong> if the box asks</td>
 </tr>
 <tr>
 <td>OBS window capture is black</td>
@@ -452,7 +455,17 @@ li{margin:4px 0}
 <tr>
 <td>The map looks wrong somewhere</td>
 <td>Too few laps learned there, or a car's crash path</td>
-<td>It improves each session; the Map builder page shows how sure it is; set the safety car spot with a right-click</td>
+<td>It improves each session, and the Map builder's Learning map tab shows how sure it is. To fix it now: Map builder → 3D editor → <strong>Track</strong> tool (reshape, draw the edge, smooth), or drive it yourself with <strong>Direct override</strong>. Set the safety car spot with a right-click</td>
+</tr>
+<tr>
+<td>Clicking Spotter pauses the game</td>
+<td>Leave the game focused is off</td>
+<td>Settings → This PC only → <strong>Leave the game focused</strong> on</td>
+</tr>
+<tr>
+<td>Spotter covers the game, or hides behind it</td>
+<td>Window level</td>
+<td>Settings → This PC only → <strong>Spotter window</strong>: Behind everything, Normal or Always on top</td>
 </tr>
 <tr>
 <td>Pages hidden in the rail</td>
